@@ -18,8 +18,8 @@ def send_welcome_email_task(self, user_id: int):
         user = User.objects.get(id=user_id)
         success = send_welcome_email(user)
         if not success:
-            raise Exception(f"Failed to send welcome email to {user.email}")
-        logger.info(f"✅ Welcome email sent to {user.email}")
+            raise Exception(f"Failed to send welcome email for user_id={user.id}")
+        logger.info("Welcome email sent | user_id=%s", user.id)
     except Exception as exc:
         logger.error(f"Welcome email task error: {exc}")
         raise self.retry(exc=exc)
@@ -82,7 +82,7 @@ def send_campaign_task(self, campaign_id: int):
                     failed += 1
             except Exception as e:
                 failed += 1
-                logger.error(f"Error sending campaign to {user.email}: {e}")
+                logger.error("Campaign email failed | user_id=%s error_type=%s", user.id, e.__class__.__name__)
 
         campaign.status = EmailCampaign.StatusChoices.COMPLETED
         campaign.sent_count = sent
@@ -145,8 +145,8 @@ def send_otp_email_task(self, user_id: str, otp_code: str):
         user = User.objects.get(id=user_id)
         success = send_otp_email(user, otp_code)
         if not success:
-            raise Exception(f"Failed to send OTP email to {user.email}")
-        logger.info(f"✅ OTP email sent to {user.email}")
+            raise Exception(f"Failed to send OTP email for user_id={user.id}")
+        logger.info("OTP email sent | user_id=%s", user.id)
     except Exception as exc:
         logger.error(f"OTP email task error: {exc}")
         raise self.retry(exc=exc)

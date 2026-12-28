@@ -56,13 +56,17 @@ def send_push_notification(user_id, title, body, data):
             import os
 
             if not firebase_admin._apps:
-                # Check for service account file
-                cred_path = str(settings.FIREBASE_CREDENTIALS_PATH)
-                if os.path.exists(cred_path):
+                import json
+                cred_json = getattr(settings, 'FIREBASE_CREDENTIALS_JSON', '')
+                cred_path = str(getattr(settings, 'FIREBASE_CREDENTIALS_PATH', '') or '')
+                if cred_json:
+                    cred = credentials.Certificate(json.loads(cred_json))
+                    firebase_admin.initialize_app(cred)
+                elif cred_path and os.path.exists(cred_path):
                     cred = credentials.Certificate(cred_path)
                     firebase_admin.initialize_app(cred)
                 else:
-                    logger.warning("No firebase-credentials.json found, using default initialization.")
+                    logger.warning("Firebase credentials env var/file not configured, using default initialization.")
                     firebase_admin.initialize_app()
 
             message = messaging.Message(
@@ -83,12 +87,12 @@ def send_push_notification(user_id, title, body, data):
                     )
                 )
             )
-            response = messaging.send(message)
-            logger.info(f"Push notification sent to {user.email}: {response}")
+            messaging.send(message)
+            logger.info("Push notification sent | user_id=%s", user.id)
         except ImportError:
             logger.warning("firebase-admin not installed, skipping FCM push.")
         except Exception as e:
-            logger.error(f"FCM push failed for {user.email}: {e}")
+            logger.error("FCM push failed | user_id=%s error_type=%s", user.id, e.__class__.__name__)
 
     except Exception as e:
         logger.error(f"Push notification task error: {e}")

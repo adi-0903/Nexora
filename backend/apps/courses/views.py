@@ -3,12 +3,13 @@ Course views - CRUD operations for courses.
 Teachers can create/update/delete. Students can read published courses.
 """
 from django.db.models import Count, Q
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.core.pagination import StandardPagination
 from apps.core.permissions import IsTeacherOrReadOnly
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 
 from .models import Course, CourseReview
 from .serializers import (
@@ -47,11 +48,9 @@ class CourseReviewListCreateView(generics.ListCreateAPIView):
                 'error': {'message': 'You have already reviewed this course.'}
             }, status=status.HTTP_400_BAD_REQUEST)
         
-        data = request.data.copy()
-        data['course'] = course_id
-        serializer = self.get_serializer(data=data)
+        serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        self.perform_create(serializer)
+        serializer.save(course_id=course_id, student=request.user)
         return Response({
             'success': True,
             'message': 'Review submitted successfully.',
@@ -92,19 +91,26 @@ class CourseListCreateView(generics.ListCreateAPIView):
             if user.role == 'student' and user.grade_level:
                 queryset = queryset.filter(grade_level=user.grade_level)
 
+        class _CourseFilterQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            search = serializers.CharField(required=False, allow_blank=True, max_length=120)
+            category = serializers.CharField(required=False, allow_blank=True, max_length=60)
+            level = serializers.ChoiceField(choices=Course.LevelChoices.values, required=False, allow_blank=True)
+
+        params = validate_strict_query(self.request, _CourseFilterQuerySerializer)
+
         # Search
-        search = self.request.query_params.get('search', '')
+        search = params.get('search', '')
         if search:
             queryset = queryset.filter(
                 Q(title__icontains=search) | Q(description__icontains=search)
             )
 
         # Filter
-        category = self.request.query_params.get('category')
+        category = params.get('category')
         if category:
             queryset = queryset.filter(category=category)
 
-        level = self.request.query_params.get('level')
+        level = params.get('level')
         if level:
             queryset = queryset.filter(level=level)
 
@@ -148,10 +154,7 @@ class CourseDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
-        is_privileged = (
-            instance.teacher == request.user
-            or getattr(request.user, 'role', None) == 'admin'
-        )
+        is_privileged = instance.teacher == request.user
         if not instance.is_published and not is_privileged:
             return Response(
                 {'success': False, 'error': {'message': 'Course not found.'}},

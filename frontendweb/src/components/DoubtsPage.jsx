@@ -290,7 +290,7 @@ export function DoubtsPage({ userRole, userData, onUpgrade }) {
                 <div className="mentors-grid">
                     {loading ? (
                         <div className="mentors-loading">
-                            <Loader2 className="spinner" size={32} color="#a855f7" />
+                            <Loader2 className="spinner" size={32} color="#f6b73c" />
                             <p>Loading your schedule...</p>
                         </div>
                     ) : bookings.length === 0 ? (
@@ -404,8 +404,8 @@ export function DoubtsPage({ userRole, userData, onUpgrade }) {
                 <div className="ait-right">
                     {(!hasAiAccess || aiUpgradeLocked) ? (
                         <UpgradeLockCard
-                            title="24/7 AI Tutor Requires MentiQ Pro or Ultimate"
-                            description={`Your current plan (${planName}) does not include the 24/7 AI Tutor. Upgrade to MentiQ Pro or Ultimate for instant explanations, quizzes, flashcards, and personalized study plans.`}
+                            title="24/7 AI Tutor Requires NEXORA Pro or Ultimate"
+                            description={`Your current plan (${planName}) does not include the 24/7 AI Tutor. Upgrade to NEXORA Pro or Ultimate for instant explanations, quizzes, flashcards, and personalized study plans.`}
                             requiredPlan="Pro or Ultimate"
                             ctaLabel="Upgrade to Pro"
                             onUpgrade={onUpgrade}
@@ -420,7 +420,7 @@ export function DoubtsPage({ userRole, userData, onUpgrade }) {
                                         <div className="ait-chat-bar">
                                             <div className="ait-chat-bar-left">
                                                 <span className="ait-online-dot" />
-                                                <span>MentiQ AI Tutor</span>
+                                                <span>NEXORA AI Tutor</span>
                                             </div>
                                             <button
                                                 type="button"

@@ -5,12 +5,19 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from apps.core.validators import (
+    ALLOWED_IMAGE_EXTENSIONS,
+    MAX_PROFILE_IMAGE_BYTES,
+    StrictFieldsMixin,
+    validate_uploaded_file,
+)
 
 User = get_user_model()
 
 
-class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+class CustomTokenObtainPairSerializer(StrictFieldsMixin, TokenObtainPairSerializer):
     """Custom JWT token that includes user role and name in claims."""
+    remember_me = serializers.BooleanField(required=False, default=False)
 
     def validate(self, attrs):
         # Allow login via Email OR Teacher ID OR Student ID
@@ -36,21 +43,12 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
                     attrs[User.USERNAME_FIELD] = user.email
                 except User.DoesNotExist:
                     pass # Let standard validation fail naturally
-            
-            # Check if username_value is a 6-digit Parent ID
-            elif cleaned_username.isdigit() and len(cleaned_username) == 6:
-                try:
-                    # If a user with this parent_id exists, switch to email auth
-                    user = User.objects.get(parent_id=cleaned_username)
-                    attrs[User.USERNAME_FIELD] = user.email
-                except User.DoesNotExist:
-                    pass # Let standard validation fail naturally
 
         data = super().validate(attrs)
         user = self.user
 
         # Handle Remember Me - Set token lifetime to 3 days if checked
-        remember_me = self.initial_data.get('remember_me', False)
+        remember_me = attrs.get('remember_me', False)
         if remember_me:
             from datetime import timedelta
             from rest_framework_simplejwt.tokens import RefreshToken
@@ -77,7 +75,6 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'is_phone_verified': user.is_phone_verified,
             'teacher_id': user.teacher_id,
             'student_id': user.student_id,
-            'parent_id': user.parent_id,
             'profile_avatar': user.profile_avatar,
             'grade_level': user.grade_level,
             'entitlements': get_user_entitlements(user),
@@ -94,21 +91,21 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             token['teacher_id'] = user.teacher_id
         if user.student_id:
             token['student_id'] = user.student_id
-        if user.parent_id:
-            token['parent_id'] = user.parent_id
         return token
 
 
-class RegisterSerializer(serializers.ModelSerializer):
+class RegisterSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     """Handles user registration with password validation."""
     password = serializers.CharField(
-        write_only=True, required=True, validators=[validate_password],
+        write_only=True, required=True, max_length=128, validators=[validate_password],
         style={'input_type': 'password'}
     )
     password_confirm = serializers.CharField(
-        write_only=True, required=True,
+        write_only=True, required=True, max_length=128,
         style={'input_type': 'password'}
     )
+    name = serializers.CharField(required=True, min_length=2, max_length=150)
+    email = serializers.EmailField(required=True, max_length=254)
 
     class Meta:
         model = User
@@ -122,8 +119,8 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs['password'] != attrs['password_confirm']:
             raise serializers.ValidationError({'password_confirm': 'Passwords do not match.'})
-        if attrs.get('role') not in ['student', 'teacher', 'parent']:
-            raise serializers.ValidationError({'role': 'Role must be either student, teacher or parent.'})
+        if attrs.get('role') not in ['student', 'teacher']:
+            raise serializers.ValidationError({'role': 'Role must be either student or teacher.'})
         return attrs
 
     def create(self, validated_data):
@@ -132,7 +129,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
 
 
-class UserProfileSerializer(serializers.ModelSerializer):
+class UserProfileSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     """Full user profile serializer."""
     profile_image_url = serializers.ReadOnlyField()
     entitlements = serializers.SerializerMethodField()
@@ -141,21 +138,41 @@ class UserProfileSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'email', 'name', 'role', 'bio', 'phone_number',
-            'profile_image', 'profile_image_url', 'teacher_id', 'student_id', 'parent_id', 'profile_avatar',
+            'profile_image', 'profile_image_url', 'teacher_id', 'student_id', 'profile_avatar',
             'grade_level', 'is_email_verified', 'is_phone_verified', 'entitlements', 'created_at', 'updated_at',
         ]
-        read_only_fields = ['id', 'email', 'role', 'teacher_id', 'student_id', 'parent_id', 'grade_level', 'is_email_verified', 'is_phone_verified', 'entitlements', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'email', 'role', 'teacher_id', 'student_id', 'grade_level', 'is_email_verified', 'is_phone_verified', 'entitlements', 'created_at', 'updated_at']
 
     def get_entitlements(self, obj):
         from apps.payments.entitlements import get_user_entitlements
         return get_user_entitlements(obj)
 
 
-class UserUpdateSerializer(serializers.ModelSerializer):
+class UserUpdateSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     """Serializer for updating user profile."""
+    bio = serializers.CharField(required=False, allow_blank=True, max_length=1000)
+    phone_number = serializers.RegexField(
+        regex=r'^\+?[0-9\s\-]{7,20}$',
+        required=False,
+        allow_blank=True,
+        error_messages={'invalid': 'Enter a valid phone number.'},
+    )
+    profile_avatar = serializers.CharField(required=False, allow_blank=True, max_length=500)
+
     class Meta:
         model = User
         fields = ['name', 'bio', 'phone_number', 'profile_image', 'profile_avatar']
+
+    def validate_profile_image(self, value):
+        if not value:
+            return value
+        return validate_uploaded_file(
+            value,
+            ALLOWED_IMAGE_EXTENSIONS,
+            MAX_PROFILE_IMAGE_BYTES,
+            kind='image',
+            label='profile image',
+        )
 
     def validate_name(self, value):
         if len(value.strip()) < 2:
@@ -163,14 +180,14 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         return value.strip()
 
 
-class ChangePasswordSerializer(serializers.Serializer):
+class ChangePasswordSerializer(StrictFieldsMixin, serializers.Serializer):
     """Serializer for password change."""
-    old_password = serializers.CharField(required=True, style={'input_type': 'password'})
+    old_password = serializers.CharField(required=True, max_length=128, style={'input_type': 'password'})
     new_password = serializers.CharField(
-        required=True, validators=[validate_password],
+        required=True, max_length=128, validators=[validate_password],
         style={'input_type': 'password'}
     )
-    new_password_confirm = serializers.CharField(required=True, style={'input_type': 'password'})
+    new_password_confirm = serializers.CharField(required=True, max_length=128, style={'input_type': 'password'})
 
     def validate(self, attrs):
         if attrs['new_password'] != attrs['new_password_confirm']:
@@ -192,12 +209,34 @@ class UserListSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class FCMTokenSerializer(serializers.Serializer):
+class FCMTokenSerializer(StrictFieldsMixin, serializers.Serializer):
     """Serializer for updating FCM push notification token."""
-    fcm_token = serializers.CharField(required=True, max_length=255)
+    fcm_token = serializers.CharField(required=True, min_length=1, max_length=255)
 
 
-class PhoneOTPVerifySerializer(serializers.Serializer):
+class PhoneOTPVerifySerializer(StrictFieldsMixin, serializers.Serializer):
     """Serializer to verify phone OTP."""
-    otp_code = serializers.CharField(required=True, max_length=4)
-    # We might want to pass phone number too to double check, but requester is authenticated
+    otp_code = serializers.RegexField(regex=r'^\d{4,6}$', required=True, error_messages={'invalid': 'OTP must be 4 to 6 digits.'})
+
+
+class PhoneOTPRequestSerializer(StrictFieldsMixin, serializers.Serializer):
+    phone_number = serializers.RegexField(
+        regex=r'^\+?[0-9]{7,15}$',
+        required=False,
+        allow_blank=True,
+        error_messages={'invalid': 'Enter a valid phone number.'},
+    )
+
+
+class LogoutSerializer(StrictFieldsMixin, serializers.Serializer):
+    refresh = serializers.CharField(required=False, allow_blank=True, max_length=2048)
+
+
+class ForgotPasswordRequestSerializer(StrictFieldsMixin, serializers.Serializer):
+    identifier = serializers.CharField(required=True, min_length=3, max_length=254)
+
+
+class ForgotPasswordVerifySerializer(StrictFieldsMixin, serializers.Serializer):
+    identifier = serializers.CharField(required=True, min_length=3, max_length=254)
+    otp_code = serializers.RegexField(regex=r'^\d{4}$', required=True, error_messages={'invalid': 'OTP code must be exactly 4 digits.'})
+    new_password = serializers.CharField(required=True, min_length=8, max_length=128)

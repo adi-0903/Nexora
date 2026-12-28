@@ -4,6 +4,7 @@ Course model - The core content unit of the platform.
 from django.conf import settings
 from django.db import models
 from apps.core.models import SoftDeleteModel
+from apps.core.validators import RandomUploadPath
 
 
 class Course(SoftDeleteModel):
@@ -52,7 +53,7 @@ class Course(SoftDeleteModel):
         db_index=True,
     )
     cover_image = models.ImageField(
-        upload_to='course_covers/%Y/%m/',
+        upload_to=RandomUploadPath('course_covers'),
         blank=True,
         null=True,
     )

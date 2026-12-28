@@ -5,7 +5,7 @@ export function ProgressCard({ dashboardData, isLoading }) {
     if (isLoading) {
         return (
             <div className="card progress-card slide-up" style={{ animationDelay: '0.4s', justifyContent: 'center', alignItems: 'center', height: '140px' }}>
-                <div className="spinner-border" style={{ width: '2rem', height: '2rem', color: '#6366f1' }}></div>
+                <div className="spinner-border" style={{ width: '2rem', height: '2rem', color: '#10e8c6' }}></div>
             </div>
         );
     }
@@ -45,7 +45,7 @@ export function ProgressCard({ dashboardData, isLoading }) {
                 </div>
 
                 <div className="circle-box">
-                    <div className="compact-circle" style={{ background: `conic-gradient(#6366f1 ${progressDeg}deg, rgba(255,255,255,0.05) 0%)` }}>
+                    <div className="compact-circle" style={{ background: `conic-gradient(#10e8c6 ${progressDeg}deg, rgba(247,246,242,0.08) 0%)` }}>
                         <div className="compact-circle-inner">{overallProgress}%</div>
                     </div>
                     <span className="circle-label">Course Progress</span>

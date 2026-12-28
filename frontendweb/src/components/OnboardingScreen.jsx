@@ -38,8 +38,8 @@ export function OnboardingScreen({ onFinish }) {
                 {/* Left Panel: Content & Features */}
                 <div className="onboarding-left-panel">
                     <div className="onboarding-brand">
-                        <img src="/Logo.png" alt="MentIQ Logo" className="onboarding-logo-small" onError={(e) => e.target.style.display = 'none'} />
-                        <span className="brand-name">MentIQ</span>
+                        <img src="/nexora-emblem.png" alt="NEXORA Logo" className="onboarding-logo-small" onError={(e) => e.target.style.display = 'none'} />
+                        <span className="brand-name">NEXORA</span>
                     </div>
 
                     <div className="onboarding-progress-indicator">
@@ -86,12 +86,12 @@ export function OnboardingScreen({ onFinish }) {
                         <div className={`graphic-backdrop glow-${step.themeColor}`}></div>
                         <img
                             src={step.graphicMain}
-                            alt="MentIQ Master Graphic"
+                            alt="NEXORA Master Graphic"
                             className={`graphic-main-element floating-graphic key-image ${step.isPhoto ? 'photo-style' : ''}`}
                             onError={(e) => {
                                 // Make sure Logo.png is not treated as missing if they don't have internet
-                                if (e.target.src !== window.location.origin + '/Logo.png') {
-                                    e.target.src = '/Logo.png';
+                                if (e.target.src !== window.location.origin + '/nexora-emblem.png') {
+                                    e.target.src = '/nexora-emblem.png';
                                     e.target.classList.remove('photo-style');
                                 } else {
                                     e.target.style.display = 'none';
@@ -109,7 +109,7 @@ export function OnboardingScreen({ onFinish }) {
 
                         <div className="floating-card flex-down float-anim-2">
                             <BrainCircuit size={20} color="#34d399" />
-                            <span>MentIQ Engine</span>
+                            <span>NEXORA Engine</span>
                         </div>
                     </div>
                 </div>

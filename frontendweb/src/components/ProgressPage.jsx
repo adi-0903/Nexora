@@ -134,8 +134,8 @@ export function ProgressPage({ userData, onUpgrade }) {
                                 <linearGradient id="prgDonutGrad" x1="15%" y1="0%" x2="85%" y2="100%">
                                     <stop offset="0%" stopColor="#10b981" />
                                     <stop offset="48%" stopColor="#2dd4bf" />
-                                    <stop offset="76%" stopColor="#c084fc" />
-                                    <stop offset="100%" stopColor="#6366f1" />
+                                    <stop offset="76%" stopColor="#f6b73c" />
+                                    <stop offset="100%" stopColor="#10e8c6" />
                                 </linearGradient>
                             </defs>
                             <circle
@@ -180,9 +180,9 @@ export function ProgressPage({ userData, onUpgrade }) {
                                     <stop offset="100%" stopColor="rgba(56, 189, 248, 0)" />
                                 </linearGradient>
                                 <linearGradient id="prgLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" stopColor="#38bdf8" />
+                                    <stop offset="0%" stopColor="#10e8c6" />
                                     <stop offset="60%" stopColor="#60a5fa" />
-                                    <stop offset="100%" stopColor="#a78bfa" />
+                                    <stop offset="100%" stopColor="#7ef3de" />
                                 </linearGradient>
                                 <filter id="prgGlow" x="-20%" y="-20%" width="140%" height="140%">
                                     <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -209,7 +209,7 @@ export function ProgressPage({ userData, onUpgrade }) {
                                             x={padL - 10}
                                             y={ty + 4}
                                             textAnchor="end"
-                                            fill="#94a3b8"
+                                            fill="#9db3b5"
                                             fontSize="11"
                                         >
                                             {tick}%
@@ -249,7 +249,7 @@ export function ProgressPage({ userData, onUpgrade }) {
                                         cy={pt.y}
                                         r="4"
                                         fill="#e0f2fe"
-                                        stroke="#38bdf8"
+                                        stroke="#10e8c6"
                                         strokeWidth="2"
                                     />
                                     {hoveredIdx === idx && (
@@ -260,7 +260,7 @@ export function ProgressPage({ userData, onUpgrade }) {
                                                 width="48"
                                                 height="20"
                                                 rx="6"
-                                                fill="#1e293b"
+                                                fill="#061d22"
                                                 stroke="rgba(129, 140, 248, 0.45)"
                                             />
                                             <text
@@ -279,7 +279,7 @@ export function ProgressPage({ userData, onUpgrade }) {
                                         x={pt.x}
                                         y={h - 8}
                                         textAnchor="middle"
-                                        fill="#94a3b8"
+                                        fill="#9db3b5"
                                         fontSize="11"
                                     >
                                         {pt.label}

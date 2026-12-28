@@ -1,12 +1,13 @@
 """
 Notification views - List, mark read, mark all read, unread count.
 """
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.pagination import StandardPagination
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 
 from .models import Notification, NotificationSetting
 from .serializers import NotificationSerializer, NotificationSettingSerializer
@@ -19,10 +20,14 @@ class NotificationListView(generics.ListAPIView):
     pagination_class = StandardPagination
 
     def get_queryset(self):
+        class _NotificationQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            is_read = serializers.ChoiceField(choices=['true', 'false', 'True', 'False', '1', '0'], required=False)
+
+        params = validate_strict_query(self.request, _NotificationQuerySerializer)
         queryset = Notification.objects.filter(user=self.request.user)
-        is_read = self.request.query_params.get('is_read')
+        is_read = params.get('is_read')
         if is_read is not None:
-            queryset = queryset.filter(is_read=is_read.lower() == 'true')
+            queryset = queryset.filter(is_read=is_read.lower() in ('true', '1'))
         return queryset
 
 

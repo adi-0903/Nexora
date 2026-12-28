@@ -1,5 +1,5 @@
 """
-Django settings for MentiQ E-Learning Platform
+Django settings for NEXORA E-Learning Platform
 Production-ready configuration with PostgreSQL, Redis, Celery
 """
 
@@ -91,7 +91,6 @@ INSTALLED_APPS = [
     'apps.emails',
     'apps.attendance',
     'apps.offline',
-    'apps.parents',
     'apps.community',
     'apps.assignments',
     'fcm_django',
@@ -176,11 +175,10 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
-# Media files
+# Media files — default outside the app code directory; use Cloudinary in production.
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(env.str('MEDIA_ROOT', str(BASE_DIR.parent / 'media_uploads')))
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -206,10 +204,52 @@ REST_FRAMEWORK = {
         'rest_framework.throttling.UserRateThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
+        # Global relaxed defaults
         'anon': '100/hour',
         'user': '1000/hour',
-        'password_reset_request': '5/minute',
-        'password_reset_verify': '10/minute',
+        # Auth, OTP, password reset & profile uploads
+        'login': '5/minute',
+        'register': '5/hour',
+        'token_refresh': '30/minute',
+        'logout': '30/minute',
+        'profile_write': '30/minute',
+        'file_upload': '10/hour',
+        'change_password_user': '5/hour',
+        'change_password_ip': '5/hour',
+        'fcm_token': '20/minute',
+        'otp_request_burst': '3/minute',
+        'otp_request_sustained': '10/hour',
+        'otp_verify': '10/minute',
+        'password_reset_request': '3/minute',
+        'password_reset_request_sustained': '10/hour',
+        'password_reset_verify': '8/minute',
+        # AI tutor / LLM endpoints
+        'ai_ask_burst': '15/minute',
+        'ai_ask_sustained': '100/hour',
+        'ai_generate_burst': '10/minute',
+        'ai_generate_sustained': '40/hour',
+        'ai_plan_burst': '5/minute',
+        'ai_plan_sustained': '20/hour',
+        'ai_interaction': '120/minute',
+        # Emails / contact / external sync
+        'contact_form_ip': '5/hour',
+        'contact_form_user': '5/hour',
+        'email_campaign_send': '5/hour',
+        'email_inbox_sync': '10/hour',
+        'emailjs_config': '60/hour',
+        # Live classes / uploads / payments
+        'recording_upload': '5/hour',
+        'live_class_write': '30/minute',
+        'live_class_join': '30/minute',
+        'live_class_chat': '30/minute',
+        'payment_write': '10/hour',
+        # Anti-spam mutation limits
+        'quiz_submit': '20/hour',
+        'assignment_submit': '20/hour',
+        'badge_earn': '20/hour',
+        'community_post_write': '20/hour',
+        'community_reply': '30/minute',
+        'student_message': '30/minute',
     },
     'EXCEPTION_HANDLER': 'apps.core.exceptions.custom_exception_handler',
 }
@@ -231,20 +271,35 @@ SIMPLE_JWT = {
 }
 
 # CORS Configuration
-CORS_ALLOWED_ORIGINS = env.list(
-    'CORS_ALLOWED_ORIGINS',
-    ['http://localhost:3000', 'http://localhost:8081', 'http://localhost:5173']
-)
+_DEFAULT_DEV_ORIGINS = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'http://localhost:8081',
+    'http://127.0.0.1:8081',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:5174',
+    'http://127.0.0.1:5174',
+]
+CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS', _DEFAULT_DEV_ORIGINS)
+if DEBUG:
+    for _origin in _DEFAULT_DEV_ORIGINS:
+        if _origin not in CORS_ALLOWED_ORIGINS:
+            CORS_ALLOWED_ORIGINS.append(_origin)
 CORS_ALLOWED_ORIGIN_REGEXES = env.list(
     'CORS_ALLOWED_ORIGIN_REGEXES',
     [r'^https://.*\.vercel\.app$'] if not DEBUG else [],
 )
 CSRF_TRUSTED_ORIGINS = env.list(
     'CSRF_TRUSTED_ORIGINS',
-    ['http://localhost:3000', 'http://localhost:8081', 'http://localhost:5173']
+    _DEFAULT_DEV_ORIGINS
     if DEBUG
     else ['https://*.vercel.app', 'https://*.onrender.com'],
 )
+if DEBUG:
+    for _origin in _DEFAULT_DEV_ORIGINS:
+        if _origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_origin)
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_METHODS = [
     'DELETE',
@@ -326,8 +381,20 @@ CLOUDINARY_STORAGE = {
     'API_SECRET': env.str('CLOUDINARY_API_SECRET', ''),
 }
 
-if env.bool('USE_CLOUDINARY', False):
-    DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+# Django 5.2+ STORAGES configuration (replaces deprecated DEFAULT_FILE_STORAGE / STATICFILES_STORAGE)
+USE_CLOUDINARY = env.bool('USE_CLOUDINARY', False)
+STORAGES = {
+    'default': {
+        'BACKEND': (
+            'cloudinary_storage.storage.MediaCloudinaryStorage'
+            if USE_CLOUDINARY
+            else 'django.core.files.storage.FileSystemStorage'
+        ),
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 # ─── Email Configuration (Gmail SMTP - Sending) ──────────────────
 EMAIL_BACKEND = env.str('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
@@ -353,6 +420,8 @@ EMAILJS_PUBLIC_KEY = env.str('EMAILJS_PUBLIC_KEY', '')
 
 # Firebase Cloud Messaging (Push Notifications)
 FCM_SERVER_KEY = env.str('FCM_SERVER_KEY', '')
+FIREBASE_CREDENTIALS_JSON = env.str('FIREBASE_CREDENTIALS_JSON', '')
+FIREBASE_CREDENTIALS_PATH = env.str('FIREBASE_CREDENTIALS_PATH', '')
 # Stripe Configuration
 STRIPE_PUBLIC_KEY = env.str('STRIPE_PUBLIC_KEY', '')
 STRIPE_SECRET_KEY = env.str('STRIPE_SECRET_KEY', '')
@@ -369,8 +438,8 @@ ALLOWED_DOCUMENT_TYPES = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'txt', 'zip']
 
 # DRF Spectacular (API Documentation)
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'MentiQ E-Learning API',
-    'DESCRIPTION': 'Comprehensive API for MentiQ E-Learning Platform',
+    'TITLE': 'NEXORA E-Learning API',
+    'DESCRIPTION': 'Comprehensive API for NEXORA E-Learning Platform',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'SCHEMA_PATH_PREFIX': '/api/v1',
@@ -395,22 +464,26 @@ LOGGING = {
         'require_debug_true': {
             '()': 'django.utils.log.RequireDebugTrue',
         },
+        'redact_sensitive': {
+            '()': 'apps.core.logging_filters.SensitiveDataFilter',
+        },
     },
     'handlers': {
         'console': {
-            'level': 'INFO',
+            'level': 'INFO' if DEBUG else 'WARNING',
             'class': 'logging.StreamHandler',
-            'formatter': 'simple'
+            'formatter': 'simple',
+            'filters': ['redact_sensitive'],
         },
     },
     'root': {
         'handlers': ['console'],
-        'level': 'INFO',
+        'level': 'INFO' if DEBUG else 'WARNING',
     },
     'loggers': {
         'django': {
             'handlers': ['console'],
-            'level': env.str('LOG_LEVEL', 'INFO'),
+            'level': env.str('LOG_LEVEL', 'INFO' if DEBUG else 'WARNING'),
             'propagate': False,
         },
         'django.request': {
@@ -420,7 +493,7 @@ LOGGING = {
         },
         'celery': {
             'handlers': ['console'],
-            'level': 'INFO',
+            'level': 'INFO' if DEBUG else 'WARNING',
             'propagate': False,
         },
     },

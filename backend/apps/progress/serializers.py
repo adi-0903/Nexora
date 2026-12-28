@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 from .models import CourseProgress, LessonProgress, AchievementBadge, StudentBadge, BadgeCategory
 
 
@@ -35,7 +36,7 @@ class StudentBadgeSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at']
 
 
-class BadgeEarningSerializer(serializers.Serializer):
+class BadgeEarningSerializer(StrictFieldsMixin, serializers.Serializer):
     """Serializer for awarding badges to students."""
     student_id = serializers.UUIDField(required=True)
     badge_criteria_type = serializers.CharField(max_length=50, required=True)
@@ -47,16 +48,15 @@ class LeaderboardEntrySerializer(serializers.Serializer):
     rank = serializers.IntegerField()
     student_id = serializers.UUIDField()
     student_name = serializers.CharField()
-    student_email = serializers.EmailField()
     total_badges = serializers.IntegerField()
     rare_badges = serializers.IntegerField()
     score = serializers.IntegerField()
 
 
-class BadgeTradeSerializer(serializers.Serializer):
+class BadgeTradeSerializer(StrictFieldsMixin, serializers.Serializer):
     """Serializer for listing badges for trade."""
     badge_id = serializers.UUIDField(required=True)
-    asking_price = serializers.IntegerField(min_value=1, required=True)
+    asking_price = serializers.IntegerField(min_value=1, max_value=1000000, required=True)
     notes = serializers.CharField(max_length=200, required=False, allow_blank=True)
 
 
@@ -82,6 +82,6 @@ class CourseProgressSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class MarkLessonCompleteSerializer(serializers.Serializer):
+class MarkLessonCompleteSerializer(StrictFieldsMixin, serializers.Serializer):
     lesson_id = serializers.UUIDField()
-    time_spent = serializers.IntegerField(required=False, default=0)
+    time_spent = serializers.IntegerField(required=False, min_value=0, max_value=86400, default=0)

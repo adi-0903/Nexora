@@ -4,6 +4,7 @@ Custom User model with role-based authentication.
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from apps.core.models import TimeStampedModel
+from apps.core.validators import RandomUploadPath
 
 
 class UserManager(BaseUserManager):
@@ -21,7 +22,7 @@ class UserManager(BaseUserManager):
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
-        extra_fields.setdefault('role', 'admin')
+        extra_fields.setdefault('role', 'teacher')
 
         if extra_fields.get('is_staff') is not True:
             raise ValueError('Superuser must have is_staff=True.')
@@ -43,8 +44,6 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     class RoleChoices(models.TextChoices):
         STUDENT = 'student', 'Student'
         TEACHER = 'teacher', 'Teacher'
-        PARENT = 'parent', 'Parent'
-        ADMIN = 'admin', 'Admin'
 
     # Core fields
     email = models.EmailField(unique=True, db_index=True)
@@ -59,7 +58,7 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     # Profile fields
     bio = models.TextField(blank=True, default='')
     profile_image = models.ImageField(
-        upload_to='profile_images/%Y/%m/',
+        upload_to=RandomUploadPath('profile_images'),
         blank=True,
         null=True,
     )
@@ -103,15 +102,6 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
         help_text="Grade or Class of the student (e.g., 10th Class)"
     )
 
-    # Unique parent ID
-    parent_id = models.CharField(
-        max_length=6, 
-        unique=True, 
-        blank=True, 
-        null=True,
-        help_text="6-digit unique ID for parents"
-    )
-
     objects = UserManager()
 
     USERNAME_FIELD = 'email'
@@ -140,14 +130,6 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
                 if not User.objects.filter(student_id=sid).exists():
                     self.student_id = sid
                     break
-        
-        if self.role == self.RoleChoices.PARENT and not self.parent_id:
-            import secrets
-            while True:
-                pid = str(secrets.randbelow(900000) + 100000)
-                if not User.objects.filter(parent_id=pid).exists():
-                    self.parent_id = pid
-                    break
 
         super().save(*args, **kwargs)
 
@@ -173,14 +155,6 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
         return self.role == self.RoleChoices.STUDENT
 
     @property
-    def is_parent(self):
-        return self.role == self.RoleChoices.PARENT
-
-    @property
-    def is_admin(self):
-        return self.role == self.RoleChoices.ADMIN
-
-    @property
     def profile_image_url(self):
         if self.profile_image:
             return self.profile_image.url
@@ -200,4 +174,4 @@ class PhoneOTP(TimeStampedModel):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.user.email} - {self.otp_code}"
+        return f"PhoneOTP(user={self.user_id}, used={self.is_used})"

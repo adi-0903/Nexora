@@ -18,7 +18,6 @@ import { Colors, Typography, AppShadows, BorderRadius, Spacing } from '@/constan
 
 interface LoginScreenProps {
   onLoginSuccess: () => void;
-  onNavigateToParentLogin?: () => void;
 }
 
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -26,7 +25,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onLoginSuccess,
-  onNavigateToParentLogin,
 }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -352,18 +350,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       </TouchableOpacity>
                     )}
                   </View>
-
-                  {onNavigateToParentLogin && (
-                    <TouchableOpacity
-                      style={{ alignItems: 'center', marginTop: Spacing.xl }}
-                      onPress={onNavigateToParentLogin}
-                      disabled={isLoading}
-                    >
-                      <Text style={{ ...Typography.bodySmall, color: Colors.light.textSecondary }}>
-                        Are you a parent? <Text style={{ color: Colors.light.primary, fontWeight: 'bold' }}>Sign in as parent</Text>
-                      </Text>
-                    </TouchableOpacity>
-                  )}
                 </>
               ) : forgotStep === 'identifier' ? (
                 <>

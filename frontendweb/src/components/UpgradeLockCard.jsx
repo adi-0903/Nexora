@@ -13,7 +13,7 @@ const DEFAULT_BENEFITS = [
  */
 export function UpgradeLockCard({
     title = 'Premium Feature Locked',
-    description = 'Your Free plan includes up to 5 courses only. Assignments and premium learning tools require a paid MentiQ plan.',
+    description = 'Your Free plan includes up to 5 courses only. Assignments and premium learning tools require a paid NEXORA plan.',
     requiredPlan = 'Starter, Pro, or Ultimate',
     benefits = DEFAULT_BENEFITS,
     ctaLabel = 'Upgrade to Unlock',

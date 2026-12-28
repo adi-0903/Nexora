@@ -2,10 +2,10 @@
     position: relative;
     overflow: hidden;
     background: linear-gradient(155deg, rgba(20, 20, 44, 0.92), rgba(11, 13, 30, 0.96));
-    border: 1px solid rgba(139, 92, 246, 0.35);
+    border: 1px solid rgba(16, 232, 198, 0.35);
     border-radius: 20px;
     padding: 2rem;
-    color: #f8fafc;
+    color: #f7f6f2;
     box-shadow: 0 24px 60px rgba(3, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     max-width: 680px;
     margin: 1.5rem auto;
@@ -24,7 +24,7 @@
     right: -60px;
     width: 240px;
     height: 240px;
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.28), rgba(56, 189, 248, 0.08) 55%, transparent 72%);
+    background: radial-gradient(circle, rgba(16, 232, 198, 0.28), rgba(16, 232, 198, 0.08) 55%, transparent 72%);
     pointer-events: none;
 }
 
@@ -44,8 +44,8 @@
     gap: 0.45rem;
     padding: 0.38rem 0.85rem;
     border-radius: 999px;
-    background: rgba(139, 92, 246, 0.16);
-    border: 1px solid rgba(139, 92, 246, 0.38);
+    background: rgba(16, 232, 198, 0.16);
+    border: 1px solid rgba(16, 232, 198, 0.38);
     color: #ddd6fe;
     font-size: 0.78rem;
     font-weight: 600;
@@ -59,9 +59,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(56, 189, 248, 0.2));
+    background: linear-gradient(135deg, rgba(16, 232, 198, 0.25), rgba(16, 232, 198, 0.2));
     border: 1px solid rgba(196, 181, 253, 0.3);
-    color: #fbbf24;
+    color: #f6b73c;
     flex-shrink: 0;
 }
 
@@ -91,7 +91,7 @@
     margin: 0;
     font-size: 0.95rem;
     line-height: 1.55;
-    color: #cbd5e1;
+    color: #f7f6f2;
 }
 
 .upgrade-lock-card.is-compact .upgrade-lock-desc {
@@ -114,7 +114,7 @@
     align-items: flex-start;
     gap: 0.6rem;
     font-size: 0.9rem;
-    color: #e2e8f0;
+    color: #f7f6f2;
 }
 
 .upgrade-lock-benefits li svg {
@@ -144,18 +144,18 @@
     padding: 0.78rem 1.35rem;
     border: none;
     border-radius: 12px;
-    background: linear-gradient(135deg, #7c3aed, #2563eb);
+    background: linear-gradient(135deg, #f6b73c, #10e8c6);
     color: #ffffff;
     font-weight: 600;
     font-size: 0.94rem;
     cursor: pointer;
-    box-shadow: 0 10px 26px rgba(124, 58, 237, 0.38);
+    box-shadow: 0 10px 26px rgba(16, 232, 198, 0.38);
     transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
 }
 
 .upgrade-lock-cta:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 14px 32px rgba(124, 58, 237, 0.5);
+    box-shadow: 0 14px 32px rgba(16, 232, 198, 0.5);
 }
 
 .upgrade-lock-cta:disabled {
@@ -168,7 +168,7 @@
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.16);
     background: rgba(255, 255, 255, 0.04);
-    color: #e2e8f0;
+    color: #f7f6f2;
     font-weight: 500;
     font-size: 0.9rem;
     cursor: pointer;

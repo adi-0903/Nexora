@@ -4,8 +4,11 @@ Payment views - Stripe checkout, webhook, history.
 import logging
 
 from django.conf import settings
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.throttling import UserRateThrottle
+from apps.core.throttles import PaymentWriteThrottle
+from apps.core.validators import StrictFieldsMixin
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -32,6 +35,7 @@ class CreateCheckoutView(APIView):
     Creates a Stripe checkout session for a paid course.
     """
     permission_classes = [IsAuthenticated, IsStudent]
+    throttle_classes = [UserRateThrottle, PaymentWriteThrottle]
 
     def post(self, request):
         serializer = CreateCheckoutSerializer(data=request.data)
@@ -153,6 +157,7 @@ class StripeWebhookView(APIView):
     Handles Stripe webhook events.
     """
     permission_classes = [AllowAny]
+    throttle_classes = []
 
     def post(self, request):
         import json
@@ -163,6 +168,11 @@ class StripeWebhookView(APIView):
 
             sig_header = request.META.get('HTTP_STRIPE_SIGNATURE', '')
             payload = request.body
+            if len(payload) > 1024 * 1024:
+                return Response(
+                    {'success': False, 'error': {'message': 'Webhook payload too large.'}},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             try:
                 event = stripe.Webhook.construct_event(payload, sig_header, endpoint_secret)
@@ -170,10 +180,32 @@ class StripeWebhookView(APIView):
                 return Response(status=status.HTTP_400_BAD_REQUEST)
 
             if event['type'] == 'checkout.session.completed':
-                session = event['data']['object']
-                student_id = session['metadata']['student_id']
-                course_id = session['metadata']['course_id']
-                session_id = session.get('id', '')
+                session = event.get('data', {}).get('object', {})
+                if not isinstance(session, dict):
+                    return Response(
+                        {'success': False, 'error': {'message': 'Invalid checkout session payload.'}},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                metadata = session.get('metadata') or {}
+                if not isinstance(metadata, dict):
+                    return Response(
+                        {'success': False, 'error': {'message': 'Invalid webhook metadata.'}},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                class _StripeCheckoutMetadataSerializer(StrictFieldsMixin, serializers.Serializer):
+                    student_id = serializers.UUIDField(required=True)
+                    course_id = serializers.UUIDField(required=True)
+
+                meta_ser = _StripeCheckoutMetadataSerializer(data=metadata)
+                if not meta_ser.is_valid():
+                    return Response(
+                        {'success': False, 'error': {'message': 'Invalid webhook metadata.', 'details': meta_ser.errors}},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                student_id = meta_ser.validated_data['student_id']
+                course_id = meta_ser.validated_data['course_id']
+                session_id = str(session.get('id', ''))[:255]
 
                 # Update payment — match by session ID stored at checkout creation
                 payment = Payment.objects.filter(
@@ -300,6 +332,7 @@ class StudentPremiumPlanSubscribeView(APIView):
     Activates or switches the authenticated student's MentiQ premium plan.
     """
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, PaymentWriteThrottle]
 
     def post(self, request, plan_id):
         from datetime import timedelta
@@ -314,9 +347,17 @@ class StudentPremiumPlanSubscribeView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        billing_cycle = (request.data.get('billing_cycle') or 'annual').lower()
-        if billing_cycle not in ('annual', 'quarterly'):
-            billing_cycle = 'annual'
+        from rest_framework import serializers as drf_serializers
+        from apps.core.validators import StrictFieldsMixin
+
+        class _PlanSubscribeSerializer(StrictFieldsMixin, drf_serializers.Serializer):
+            billing_cycle = drf_serializers.ChoiceField(
+                choices=['annual', 'quarterly'], required=False, default='annual'
+            )
+
+        sub_ser = _PlanSubscribeSerializer(data=request.data)
+        sub_ser.is_valid(raise_exception=True)
+        billing_cycle = sub_ser.validated_data['billing_cycle']
 
         amount_paid = plan.annual_price if billing_cycle == 'annual' else plan.quarterly_price
         end_date = timezone.now() + timedelta(days=365 if billing_cycle == 'annual' else 90)

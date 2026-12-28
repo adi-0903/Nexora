@@ -1,6 +1,6 @@
 .prm-page {
     padding: 8px 4px 44px;
-    color: #f8fafc;
+    color: #f7f6f2;
     display: flex;
     flex-direction: column;
     gap: 26px;
@@ -13,10 +13,10 @@
     padding: 34px 24px 30px;
     border-radius: 24px;
     background:
-        radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.28), transparent 62%),
+        radial-gradient(circle at 50% 0%, rgba(16, 232, 198, 0.28), transparent 62%),
         radial-gradient(circle at 85% 90%, rgba(245, 158, 11, 0.16), transparent 45%),
-        linear-gradient(180deg, rgba(18, 24, 58, 0.82), rgba(10, 14, 38, 0.9));
-    border: 1px solid rgba(129, 140, 248, 0.22);
+        linear-gradient(180deg, rgba(8, 28, 33, 0.82), rgba(10, 14, 38, 0.9));
+    border: 1px solid rgba(16, 232, 198, 0.22);
     backdrop-filter: blur(20px);
     box-shadow: 0 24px 56px rgba(3, 6, 22, 0.55);
     display: flex;
@@ -32,7 +32,7 @@
     border-radius: 999px;
     background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.14));
     border: 1px solid rgba(251, 191, 36, 0.38);
-    color: #fcd34d;
+    color: #f6b73c;
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -48,7 +48,7 @@
 }
 
 .prm-title-accent {
-    background: linear-gradient(90deg, #fde047 0%, #f59e0b 45%, #c084fc 100%);
+    background: linear-gradient(90deg, #f6b73c 0%, #f6b73c 45%, #7ef3de 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -57,7 +57,7 @@
 .prm-subtitle {
     margin: 0;
     max-width: 620px;
-    color: #cbd5e1;
+    color: #f7f6f2;
     font-size: 0.98rem;
     line-height: 1.55;
 }
@@ -76,8 +76,8 @@
 }
 
 .prm-active-banner.prm-free-banner {
-    background: rgba(139, 92, 246, 0.14);
-    border-color: rgba(139, 92, 246, 0.38);
+    background: rgba(16, 232, 198, 0.14);
+    border-color: rgba(16, 232, 198, 0.38);
     color: #ddd6fe;
 }
 
@@ -90,13 +90,13 @@
     padding: 6px;
     border-radius: 14px;
     background: rgba(8, 12, 32, 0.78);
-    border: 1px solid rgba(129, 140, 248, 0.22);
+    border: 1px solid rgba(16, 232, 198, 0.22);
 }
 
 .prm-cycle-btn {
     border: none;
     background: transparent;
-    color: #94a3b8;
+    color: #9db3b5;
     padding: 9px 18px;
     border-radius: 10px;
     font-size: 0.88rem;
@@ -109,9 +109,8 @@
 }
 
 .prm-cycle-btn.active {
-    background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
-    color: #ffffff;
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    background: linear-gradient(95deg, #ff6b4a 0%, #f6b73c 100%); color: #06161a;
+    box-shadow: 0 8px 20px rgba(16, 232, 198, 0.4);
 }
 
 .prm-save-chip {
@@ -154,8 +153,8 @@
     padding: 56px 24px;
     border-radius: 20px;
     background: rgba(15, 20, 48, 0.72);
-    border: 1px solid rgba(129, 140, 248, 0.18);
-    color: #cbd5e1;
+    border: 1px solid rgba(16, 232, 198, 0.18);
+    color: #f7f6f2;
 }
 
 .prm-spin {
@@ -177,7 +176,7 @@
     padding: 28px 24px 24px;
     border-radius: 22px;
     background: linear-gradient(180deg, rgba(16, 22, 54, 0.82), rgba(10, 14, 36, 0.92));
-    border: 1px solid rgba(129, 140, 248, 0.18);
+    border: 1px solid rgba(16, 232, 198, 0.18);
     backdrop-filter: blur(18px);
     box-shadow: 0 20px 46px rgba(3, 6, 22, 0.45);
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -185,15 +184,15 @@
 
 .prm-plan-card:hover {
     transform: translateY(-4px);
-    border-color: rgba(129, 140, 248, 0.38);
+    border-color: rgba(16, 232, 198, 0.38);
 }
 
 .prm-plan-card.featured {
     background:
-        radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.24), transparent 58%),
+        radial-gradient(circle at 50% 0%, rgba(16, 232, 198, 0.24), transparent 58%),
         linear-gradient(180deg, rgba(24, 28, 72, 0.92), rgba(12, 16, 44, 0.96));
-    border-color: rgba(139, 92, 246, 0.55);
-    box-shadow: 0 24px 56px rgba(79, 70, 229, 0.28);
+    border-color: rgba(16, 232, 198, 0.55);
+    box-shadow: 0 24px 56px rgba(16, 232, 198, 0.28);
 }
 
 .prm-plan-card.current {
@@ -206,21 +205,20 @@
     right: 22px;
     padding: 5px 12px;
     border-radius: 999px;
-    background: linear-gradient(90deg, #6366f1, #8b5cf6);
-    color: #ffffff;
+    background: linear-gradient(95deg, #ff6b4a 0%, #f6b73c 100%); color: #06161a;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.04em;
-    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.45);
+    box-shadow: 0 6px 16px rgba(16, 232, 198, 0.45);
 }
 
 .prm-plan-card.tier-ultimate .prm-plan-badge {
-    background: linear-gradient(90deg, #f59e0b, #fbbf24);
-    color: #1e1b4b;
+    background: linear-gradient(90deg, #ff6b4a, #f6b73c);
+    color: #061d22;
 }
 
 .prm-plan-card.tier-starter .prm-plan-badge {
-    background: linear-gradient(90deg, #0284c7, #38bdf8);
+    background: linear-gradient(90deg, #0d9488, #10e8c6);
     color: #062134;
 }
 
@@ -243,21 +241,21 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background: rgba(124, 58, 237, 0.2);
-    color: #c4b5fd;
-    border: 1px solid rgba(139, 92, 246, 0.35);
+    background: rgba(16, 232, 198, 0.2);
+    color: #7ef3de;
+    border: 1px solid rgba(16, 232, 198, 0.35);
 }
 
 .prm-plan-icon.tier-ultimate {
     background: rgba(245, 158, 11, 0.16);
-    color: #fcd34d;
+    color: #f6b73c;
     border-color: rgba(251, 191, 36, 0.35);
 }
 
 .prm-plan-icon.tier-starter {
-    background: rgba(56, 189, 248, 0.16);
+    background: rgba(16, 232, 198, 0.16);
     color: #7dd3fc;
-    border-color: rgba(56, 189, 248, 0.35);
+    border-color: rgba(16, 232, 198, 0.35);
 }
 
 .prm-plan-name {
@@ -271,7 +269,7 @@
     margin: 4px 0 0;
     font-size: 0.84rem;
     line-height: 1.45;
-    color: #94a3b8;
+    color: #9db3b5;
 }
 
 /* Price */
@@ -297,13 +295,13 @@
 
 .prm-price-cycle {
     font-size: 0.9rem;
-    color: #94a3b8;
+    color: #9db3b5;
 }
 
 .prm-price-sub {
     margin-top: 5px;
     font-size: 0.8rem;
-    color: #a5b4fc;
+    color: #7ef3de;
     font-weight: 500;
 }
 
@@ -324,7 +322,7 @@
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(148, 163, 184, 0.14);
     font-size: 0.78rem;
-    color: #e2e8f0;
+    color: #f7f6f2;
 }
 
 .prm-feature-list {
@@ -345,11 +343,11 @@
 }
 
 .prm-feature-list li.enabled {
-    color: #e2e8f0;
+    color: #f7f6f2;
 }
 
 .prm-feature-list li.disabled {
-    color: #64748b;
+    color: #9db3b5;
 }
 
 .prm-feat-mark {
@@ -366,7 +364,7 @@
 
 .prm-feature-list li.disabled .prm-feat-mark {
     background: rgba(148, 163, 184, 0.1);
-    color: #64748b;
+    color: #9db3b5;
 }
 
 /* CTA */
@@ -374,8 +372,8 @@
     width: 100%;
     padding: 12px 18px;
     border-radius: 999px;
-    border: 1px solid rgba(129, 140, 248, 0.35);
-    background: rgba(99, 102, 241, 0.16);
+    border: 1px solid rgba(16, 232, 198, 0.35);
+    background: rgba(16, 232, 198, 0.16);
     color: #ffffff;
     font-size: 0.92rem;
     font-weight: 650;
@@ -388,18 +386,18 @@
 }
 
 .prm-cta-btn:hover:not(:disabled) {
-    background: rgba(99, 102, 241, 0.3);
+    background: rgba(16, 232, 198, 0.3);
     transform: translateY(-1px);
 }
 
 .prm-cta-btn.primary {
     border: none;
-    background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
-    box-shadow: 0 10px 24px rgba(99, 102, 241, 0.42);
+    background: linear-gradient(90deg, #10e8c6 0%, #f6b73c 100%);
+    box-shadow: 0 10px 24px rgba(16, 232, 198, 0.42);
 }
 
 .prm-cta-btn.primary:hover:not(:disabled) {
-    box-shadow: 0 14px 30px rgba(124, 58, 237, 0.55);
+    box-shadow: 0 14px 30px rgba(16, 232, 198, 0.55);
 }
 
 .prm-cta-btn.current {
@@ -414,7 +412,7 @@
     padding: 26px 28px;
     border-radius: 22px;
     background: linear-gradient(180deg, rgba(16, 21, 52, 0.76), rgba(10, 14, 38, 0.88));
-    border: 1px solid rgba(129, 140, 248, 0.16);
+    border: 1px solid rgba(16, 232, 198, 0.16);
     backdrop-filter: blur(18px);
 }
 
@@ -427,7 +425,7 @@
 .prm-compare-head p {
     margin: 4px 0 18px;
     font-size: 0.88rem;
-    color: #94a3b8;
+    color: #9db3b5;
 }
 
 .prm-compare-table-wrap {
@@ -451,12 +449,12 @@
 .prm-compare-table th:first-child,
 .prm-compare-table td:first-child {
     text-align: left;
-    color: #e2e8f0;
+    color: #f7f6f2;
     font-weight: 500;
 }
 
 .prm-compare-table th {
-    color: #c7d2fe;
+    color: #7ef3de;
     font-weight: 650;
 }
 
@@ -472,7 +470,7 @@
 }
 
 .prm-tbl-no {
-    color: #64748b;
+    color: #9db3b5;
 }
 
 /* Trust Strip */
@@ -486,11 +484,11 @@
     padding: 18px 20px;
     border-radius: 16px;
     background: rgba(16, 21, 52, 0.66);
-    border: 1px solid rgba(129, 140, 248, 0.14);
+    border: 1px solid rgba(16, 232, 198, 0.14);
     display: flex;
     flex-direction: column;
     gap: 8px;
-    color: #a5b4fc;
+    color: #7ef3de;
 }
 
 .prm-trust-item h4 {
@@ -501,7 +499,7 @@
 
 .prm-trust-item p {
     margin: 4px 0 0;
-    color: #94a3b8;
+    color: #9db3b5;
     font-size: 0.82rem;
     line-height: 1.45;
 }
@@ -511,9 +509,9 @@
     margin-top: 6px;
     padding: 7px 14px;
     border-radius: 999px;
-    border: 1px solid rgba(129, 140, 248, 0.35);
-    background: rgba(99, 102, 241, 0.14);
-    color: #e0e7ff;
+    border: 1px solid rgba(16, 232, 198, 0.35);
+    background: rgba(16, 232, 198, 0.14);
+    color: #7ef3de;
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;

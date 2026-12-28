@@ -1,26 +1,28 @@
 :root {
-    --bg-color: #5d4684;
-    --bg-gradient: linear-gradient(135deg, #a788c7 0%, #3e2865 30%, #171124 100%);
-    --sidebar-bg: #14101e;
-    --card-bg: #201830;
-    --card-bg-light: #2d2044;
-    --card-glow: rgba(144, 91, 237, 0.15);
-    --text-main: #ffffff;
-    --text-muted: #a69cb8;
-    --accent-purple: #9b6cff;
-    --accent-green: #34d399;
-    --accent-red: #f87171;
+    --bg-color: #041519;
+    --bg-gradient: linear-gradient(135deg, #041519 0%, #061d22 50%, #072227 100%);
+    --sidebar-bg: #041519;
+    --card-bg: rgba(8, 28, 33, 0.72);
+    --card-bg-light: rgba(10, 34, 40, 0.85);
+    --card-glow: rgba(16, 232, 198, 0.14);
+    --text-main: #f7f6f2;
+    --text-muted: #9db3b5;
+    --accent-purple: #10e8c6;
+    --accent-green: #10e8c6;
+    --accent-amber: #f6b73c;
+    --accent-coral: #ff6b4a;
+    --accent-red: #ff6b4a;
     --border-radius-lg: 24px;
     --border-radius-md: 16px;
     --border-radius-sm: 8px;
-    --transition: all 0.3s ease;
+    --transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 body {
@@ -42,14 +44,14 @@ body {
 
 /* Animations that are reused */
 .fade-in {
-    animation: fadeIn 0.6s ease-out forwards;
+    animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     opacity: 0;
 }
 
 .slide-up {
-    animation: slideUp 0.6s ease-out forwards;
+    animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(16px);
 }
 
 @keyframes fadeIn {
@@ -67,20 +69,20 @@ body {
 
 /* Base custom scrollbar */
 ::-webkit-scrollbar {
-    width: 8px;
+    width: 7px;
 }
 
 ::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.1);
+    background: rgba(4, 21, 25, 0.45);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(16, 232, 198, 0.2);
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: rgba(16, 232, 198, 0.38);
 }
 
 /* Common Card Styles */
@@ -88,16 +90,16 @@ body {
     background: var(--card-bg);
     border-radius: var(--border-radius-lg);
     padding: 1.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(157, 179, 181, 0.14);
+    box-shadow: 0 18px 40px rgba(2, 10, 12, 0.45), inset 0 1px 0 rgba(247, 246, 242, 0.08);
     display: flex;
     flex-direction: column;
     transition: var(--transition);
 }
 
 .card:hover {
-    box-shadow: 0 10px 40px var(--card-glow);
-    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 22px 48px var(--card-glow);
+    border-color: rgba(16, 232, 198, 0.32);
 }
 
 .card-header {
@@ -109,7 +111,8 @@ body {
 
 .card-title {
     font-size: 1.1rem;
-    font-weight: 500;
+    font-weight: 600;
+    color: var(--text-main);
 }
 
 .card-action {

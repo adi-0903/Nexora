@@ -5,8 +5,11 @@ import logging
 
 from django.db.models import Count, Q
 from django.utils import timezone
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.throttling import UserRateThrottle
+from apps.core.throttles import BadgeEarnThrottle
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.generics import ListAPIView, RetrieveAPIView
@@ -179,8 +182,13 @@ class LeaderboardView(APIView):
         if blocked:
             return blocked
 
-        scope = request.query_params.get('scope', 'global')
-        timeframe = request.query_params.get('timeframe', 'all_time')
+        class _LeaderboardQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            scope = serializers.ChoiceField(choices=['global', 'school', 'class'], required=False, default='global')
+            timeframe = serializers.ChoiceField(choices=['all_time', 'this_week', 'this_month'], required=False, default='all_time')
+
+        params = validate_strict_query(request, _LeaderboardQuerySerializer)
+        scope = params.get('scope', 'global')
+        timeframe = params.get('timeframe', 'all_time')
         
         # Base query for students with badges
         from datetime import timedelta
@@ -221,7 +229,6 @@ class LeaderboardView(APIView):
                 'rank': idx + 1,
                 'student_id': str(entry['student']),
                 'student_name': student.name,
-                'student_email': student.email,
                 'total_badges': entry['total_badges'],
                 'rare_badges': entry['rare_badges'],
                 'score': entry['rare_badges'] * 10 + entry['total_badges']
@@ -240,6 +247,7 @@ class AwardBadgeView(APIView):
     Only a student can call this endpoint.
     """
     permission_classes = [IsAuthenticated, IsStudent]
+    throttle_classes = [UserRateThrottle, BadgeEarnThrottle]
 
     # Whitelist: only these types are accepted; unknown strings are rejected.
     _SERVER_SIDE_CRITERIA = {
@@ -251,24 +259,17 @@ class AwardBadgeView(APIView):
     def post(self, request):
         from .services import check_and_award_badge
 
-        criteria_type = request.data.get('criteria_type')
+        class _AwardBadgeSerializer(StrictFieldsMixin, serializers.Serializer):
+            criteria_type = serializers.ChoiceField(choices=sorted(self._SERVER_SIDE_CRITERIA), required=True)
 
-        if not criteria_type:
+        in_ser = _AwardBadgeSerializer(data=request.data)
+        if not in_ser.is_valid():
             return Response(
-                {'success': False, 'error': {'message': 'criteria_type is required'}},
+                {'success': False, 'error': {'message': 'Invalid badge criteria request.', 'details': in_ser.errors}},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # ── SECURITY: reject unknown / generic criteria to prevent spoofing ──
-        if criteria_type not in self._SERVER_SIDE_CRITERIA:
-            logger.warning(
-                "AwardBadge rejected unknown criteria_type=%r for user=%s",
-                criteria_type, request.user.id,
-            )
-            return Response(
-                {'success': False, 'error': {'message': 'Unknown badge criteria type.'}},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        criteria_type = in_ser.validated_data['criteria_type']
 
         from apps.payments.entitlements import require_feature_response
         denied = require_feature_response(request.user, 'certificate_access')

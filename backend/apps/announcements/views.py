@@ -36,43 +36,26 @@ class AnnouncementListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         user = self.request.user
         if user.role == 'teacher':
-            # Teachers see: their own announcements + admin announcements targeted to teachers or all
-            # PLUS personal announcements targeted directly at this teacher
             own = Q(teacher=user) & Q(target_student__isnull=True)
-            admin_for_teachers = Q(created_by_admin=True) & (
+            global_for_teachers = Q(course__isnull=True) & (
                 Q(target_audience='teachers') | Q(target_audience='all')
             ) & Q(target_student__isnull=True)
             personal = Q(target_student=user)
             return Announcement.objects.filter(
-                own | admin_for_teachers | personal
+                own | global_for_teachers | personal
             ).select_related('teacher', 'course').distinct()
         elif user.role == 'student':
-            # Students see: enrolled course announcements + global, BUT only if audience is 'all' or 'students'
-            # PLUS personal announcements targeted directly at this student
             enrolled_ids = Enrollment.objects.filter(
                 student=user, is_active=True
             ).values_list('course_id', flat=True)
             audience_filter = Q(target_audience='all') | Q(target_audience='students')
             course_filter = Q(course__isnull=True) | Q(course_id__in=enrolled_ids)
-            # General announcements (not personal) matching audience + course
             general = audience_filter & course_filter & Q(target_student__isnull=True)
-            # Personal announcements addressed to this student specifically
             personal = Q(target_student=user)
             return Announcement.objects.filter(
                 general | personal
             ).select_related('teacher', 'course').distinct()
-        elif user.role == 'parent':
-            # Parents see: institutional announcements where audience is 'all' or 'parents'
-            # PLUS personal announcements targeted directly at this parent
-            audience_filter = Q(target_audience='all') | Q(target_audience='parents')
-            general = audience_filter & Q(course__isnull=True) & Q(target_student__isnull=True)
-            personal = Q(target_student=user)
-            return Announcement.objects.filter(
-                general | personal
-            ).select_related('teacher', 'course').distinct()
-        else:
-            # Admin sees all
-            return Announcement.objects.all().select_related('teacher', 'course')
+        return Announcement.objects.none()
 
     def create(self, request, *args, **kwargs):
         serializer = AnnouncementCreateSerializer(data=request.data, context={'request': request})
@@ -111,8 +94,6 @@ class AnnouncementListCreateView(generics.ListCreateAPIView):
                     recipient_roles.append('student')
                 if target == 'teachers' or target == 'all':
                     recipient_roles.append('teacher')
-                if target == 'parents' or target == 'all':
-                    recipient_roles.append('parent')
 
                 if recipient_roles:
                     recipients = User.objects.filter(role__in=recipient_roles, is_active=True).distinct()
@@ -151,12 +132,12 @@ class AnnouncementDetailView(generics.RetrieveUpdateDestroyAPIView):
         user = self.request.user
         if user.role == 'teacher':
             own = Q(teacher=user) & Q(target_student__isnull=True)
-            admin_for_teachers = Q(created_by_admin=True) & (
+            global_for_teachers = Q(course__isnull=True) & (
                 Q(target_audience='teachers') | Q(target_audience='all')
             ) & Q(target_student__isnull=True)
             personal = Q(target_student=user)
             return Announcement.objects.filter(
-                own | admin_for_teachers | personal
+                own | global_for_teachers | personal
             ).select_related('teacher', 'course').distinct()
         elif user.role == 'student':
             enrolled_ids = Enrollment.objects.filter(
@@ -169,15 +150,7 @@ class AnnouncementDetailView(generics.RetrieveUpdateDestroyAPIView):
             return Announcement.objects.filter(
                 general | personal
             ).select_related('teacher', 'course').distinct()
-        elif user.role == 'parent':
-            audience_filter = Q(target_audience='all') | Q(target_audience='parents')
-            general = audience_filter & Q(course__isnull=True) & Q(target_student__isnull=True)
-            personal = Q(target_student=user)
-            return Announcement.objects.filter(
-                general | personal
-            ).select_related('teacher', 'course').distinct()
-        # Admin sees all
-        return Announcement.objects.all().select_related('teacher', 'course')
+        return Announcement.objects.none()
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -185,7 +158,7 @@ class AnnouncementDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def update(self, request, *args, **kwargs):
         instance = self.get_object()
-        if instance.teacher != request.user and not request.user.role == 'admin':
+        if instance.teacher != request.user:
             return Response(
                 {'success': False, 'error': {'message': 'Only the author can update.'}},
                 status=status.HTTP_403_FORBIDDEN,
@@ -193,7 +166,7 @@ class AnnouncementDetailView(generics.RetrieveUpdateDestroyAPIView):
 
         # Use partial=True to allow partial updates (PATCH)
         partial = kwargs.pop('partial', False)
-        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer = self.get_serializer(instance, data=request.data, partial=partial, context={'request': request})
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
 
@@ -205,7 +178,7 @@ class AnnouncementDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
-        if instance.teacher != request.user and not request.user.role == 'admin':
+        if instance.teacher != request.user:
             return Response(
                 {'success': False, 'error': {'message': 'Only the author can delete.'}},
                 status=status.HTTP_403_FORBIDDEN,

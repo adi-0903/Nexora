@@ -247,14 +247,30 @@ class SeederLogSecurityTests(TestCase):
         self.assertNotIn('@12345', output)
         self.assertIn('Password: [PROTECTED]', output)
 
-    def test_create_parents_seeder_does_not_log_passwords(self):
-        import io
-        import runpy
-        from contextlib import redirect_stdout
 
-        f = io.StringIO()
-        with redirect_stdout(f):
-            runpy.run_module('create_parents', run_name='__main__')
-        output = f.getvalue()
-        self.assertNotIn('@12345', output)
-        self.assertIn('Pass: [PROTECTED]', output)
+class LoginRateLimitTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.client = APIClient()
+
+    def test_login_rate_limiting_returns_429_and_logs(self):
+        statuses = []
+        last_data = None
+        with self.assertLogs('apps.core.exceptions', level='WARNING') as cm:
+            for _ in range(6):
+                res = self.client.post(
+                    '/api/v1/auth/login/',
+                    {'email': 'nobody@example.com', 'password': 'WrongPassword123!'},
+                    format='json',
+                )
+                statuses.append(res.status_code)
+                last_data = res.data
+
+        self.assertEqual(statuses[:5], [status.HTTP_401_UNAUTHORIZED] * 5)
+        self.assertEqual(statuses[5], status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertEqual(
+            last_data['error']['message'],
+            'Too many requests. Please wait a moment and try again.',
+        )
+        self.assertTrue(any('Rate limit exceeded' in entry for entry in cm.output))

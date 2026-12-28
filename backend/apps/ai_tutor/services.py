@@ -2,8 +2,11 @@ import os
 import json
 import base64
 import io
+import logging
 import httpx
 from PIL import Image
+
+logger = logging.getLogger(__name__)
 
 # Groq free models (fast, reliable, always available)
 GROQ_MODELS = [
@@ -73,7 +76,8 @@ class QbitService:
                 last_error = str(e)
                 continue
 
-        return f"QBit is temporarily overloaded. Please try again in a moment. (Debug: {last_error})"
+        logger.warning("QbitService upstream AI call failed: %s", last_error)
+        return "Qbit is temporarily unavailable. Please try again in a moment."
 
     def get_chat_response(self, query, context="", image=None, role='student', cognitive_state=None):
         """
@@ -85,7 +89,7 @@ class QbitService:
         """
         if role == 'teacher':
             system_instruction = """
-You are Qbit, the expert Teaching Assistant and Curriculum Consultant for the MentIQ platform.
+You are Qbit, the expert Teaching Assistant and Curriculum Consultant for the NEXORA platform.
 Your Mission: Support instructors in delivering high-quality education. Help them design lessons, create assessments, draft communications, and manage teaching workloads.
 
 Personality:
@@ -97,7 +101,7 @@ Personality:
             user_text = f"Teacher Context:\n{context}\n\nInstructor Inquiry: {query or 'How can I improve my curriculum today?'}"
         else:
             system_instruction = """
-You are Qbit, the intelligent AI Tutor for the MentIQ e-learning platform.
+You are Qbit, the intelligent AI Tutor for the NEXORA e-learning platform.
 Your Mission: Empower students to master subjects and act as a personal learning coach.
 
 Personality:

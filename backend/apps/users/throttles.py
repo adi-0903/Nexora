@@ -1,20 +1,26 @@
 """
 Custom throttles for user authentication and password reset endpoints.
+Delegates to the properly scoped shared throttles in `apps.core.throttles`.
 """
-from rest_framework.throttling import SimpleRateThrottle
+from apps.core.throttles import (
+    PasswordResetRequestBurstThrottle,
+    PasswordResetRequestSustainedThrottle,
+    PasswordResetVerifyRateThrottle,
+)
 
 
-class PasswordResetRequestThrottle(SimpleRateThrottle):
-    """Throttle for requesting password reset OTP."""
+class PasswordResetRequestThrottle(PasswordResetRequestBurstThrottle):
+    """Backwards-compatible alias for requesting password reset OTP."""
     scope = 'password_reset_request'
 
-    def get_cache_key(self, request, view):
-        return self.get_ident(request)
 
-
-class PasswordResetVerifyThrottle(SimpleRateThrottle):
-    """Throttle for verifying password reset OTP."""
+class PasswordResetVerifyThrottle(PasswordResetVerifyRateThrottle):
+    """Backwards-compatible alias for verifying password reset OTP."""
     scope = 'password_reset_verify'
 
-    def get_cache_key(self, request, view):
-        return self.get_ident(request)
+
+__all__ = [
+    'PasswordResetRequestThrottle',
+    'PasswordResetRequestSustainedThrottle',
+    'PasswordResetVerifyThrottle',
+]

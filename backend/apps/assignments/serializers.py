@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 from .models import Assignment, AssignmentSubmission
 
 
@@ -23,8 +24,11 @@ class AssignmentSubmissionSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'assignment', 'student', 'student_name', 'status', 'score', 'feedback', 'submitted_at']
 
 
-class AssignmentSerializer(serializers.ModelSerializer):
+class AssignmentSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     """Serializer returning assignment details along with the current student's status."""
+    title = serializers.CharField(min_length=2, max_length=200)
+    description = serializers.CharField(required=False, allow_blank=True, max_length=5000)
+    max_points = serializers.IntegerField(min_value=1, max_value=10000, required=False)
     course_title = serializers.CharField(source='course.title', read_only=True)
     course_category = serializers.CharField(source='course.category', read_only=True)
     status = serializers.SerializerMethodField()

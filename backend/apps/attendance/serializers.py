@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 from apps.courses.models import Course
 from .models import AttendanceSession, AttendanceRecord
 
@@ -14,7 +15,7 @@ class AttendanceRecordSerializer(serializers.ModelSerializer):
     def get_student_uid(self, obj):
         return obj.student.student_id or str(obj.student.id)
 
-class AttendanceRecordCreateSerializer(serializers.ModelSerializer):
+class AttendanceRecordCreateSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     class Meta:
         model = AttendanceRecord
         fields = ['student', 'is_present']
@@ -27,10 +28,15 @@ class AttendanceSessionSerializer(serializers.ModelSerializer):
         model = AttendanceSession
         fields = ['id', 'course', 'course_title', 'date', 'start_time', 'records']
 
-class AttendanceBulkCreateSerializer(serializers.Serializer):
+class AttendanceBulkCreateSerializer(StrictFieldsMixin, serializers.Serializer):
     course_id = serializers.UUIDField()
     start_time = serializers.TimeField()
     records = AttendanceRecordCreateSerializer(many=True)
+
+    def validate_records(self, value):
+        if len(value) > 500:
+            raise serializers.ValidationError('Maximum 500 attendance records allowed per request.')
+        return value
 
     def validate(self, attrs):
         request = self.context.get('request')

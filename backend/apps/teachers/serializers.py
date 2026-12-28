@@ -5,6 +5,7 @@ Handles teacher dashboard, course management stats, student analytics.
 from django.contrib.auth import get_user_model
 from django.db.models import Avg, Count
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 
 from apps.courses.models import Course
 from apps.enrollments.models import Enrollment
@@ -14,7 +15,7 @@ from apps.live_classes.models import SessionBooking
 User = get_user_model()
 
 
-class TeacherSessionBookingSerializer(serializers.ModelSerializer):
+class TeacherSessionBookingSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     """Serializer for teachers to view and manage their booked sessions."""
     student_name = serializers.CharField(source='student.name', read_only=True)
     student_email = serializers.CharField(source='student.email', read_only=True)
@@ -22,7 +23,7 @@ class TeacherSessionBookingSerializer(serializers.ModelSerializer):
     class Meta:
         model = SessionBooking
         fields = ['id', 'student', 'student_name', 'student_email', 'date', 'time', 'topic', 'status', 'created_at']
-        read_only_fields = ['id', 'student', 'date', 'time', 'topic', 'created_at']
+        read_only_fields = ['id', 'student', 'student_name', 'student_email', 'date', 'time', 'topic', 'created_at']
 
 
 class TeacherCourseStatsSerializer(serializers.ModelSerializer):

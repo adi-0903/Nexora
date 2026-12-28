@@ -24,12 +24,6 @@ import AvailableBadgesScreen from './screens/student/AvailableBadgesScreen';
 import LeaderboardScreen from './screens/student/LeaderboardScreen';
 import CourseLessonsScreen from './screens/shared/CourseLessonsScreen';
 import DownloadsScreen from './screens/student/DownloadsScreen';
-import ParentLinkApprovalScreen from './screens/student/ParentLinkApprovalScreen';
-
-// Parent screens
-import ParentHomeScreen from './screens/parent/ParentHomeScreen';
-import ParentLinkChildScreen from './screens/parent/ParentLinkChildScreen';
-import ChildDetailScreen from './screens/parent/ChildDetailScreen';
 
 // Teacher screens
 import CreateAnnouncementScreen from './screens/teacher/CreateAnnouncementScreen';
@@ -85,7 +79,6 @@ function StudentStack() {
       <Stack.Screen name="AvailableBadges" component={AvailableBadgesScreen} />
       <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
       <Stack.Screen name="Downloads" component={DownloadsScreen} />
-      <Stack.Screen name="ParentLinkApproval" component={ParentLinkApprovalScreen} />
     </Stack.Navigator>
   );
 }
@@ -167,7 +160,6 @@ function StudentProgressStack() {
       <Stack.Screen name="AllQuizzes" component={AllQuizzesScreen} />
       <Stack.Screen name="CourseLessons" component={CourseLessonsScreen} />
       <Stack.Screen name="Downloads" component={DownloadsScreen} />
-      <Stack.Screen name="ParentLinkApproval" component={ParentLinkApprovalScreen} />
     </Stack.Navigator>
   );
 }
@@ -389,87 +381,6 @@ function TeacherTabs() {
   );
 }
 
-// Parent Navigation Stack
-function ParentStack() {
-  return (
-    <Stack.Navigator
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
-      <Stack.Screen name="ParentHomeMain" component={ParentHomeScreen} />
-      <Stack.Screen name="LinkChild" component={ParentLinkChildScreen} />
-      <Stack.Screen name="ChildDetail" component={ChildDetailScreen} />
-    </Stack.Navigator>
-  );
-}
-
-// Parent Announcements Stack
-function ParentAnnouncementsStack() {
-  return (
-    <Stack.Navigator
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
-      <Stack.Screen name="AnnouncementsMain" component={AnnouncementsScreen} />
-    </Stack.Navigator>
-  );
-}
-
-// Parent Tab Navigator
-function ParentTabs() {
-  return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: Colors.light.primary,
-        tabBarInactiveTintColor: Colors.light.tabIconDefault,
-        tabBarStyle: {
-          borderTopColor: Colors.light.divider,
-          backgroundColor: Colors.light.surface,
-          boxShadow: '0 -2px 4px rgba(0, 0, 0, 0.1)',
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 4,
-        }
-      }}
-    >
-      <Tab.Screen
-        name="DashboardTab"
-        component={ParentStack}
-        options={{
-          tabBarLabel: 'Dashboard',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="view-dashboard-outline" color={color} size={size} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="ProfileTab"
-        component={ProfileStack}
-        options={{
-          tabBarLabel: 'Settings',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="cog-outline" color={color} size={size} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="AnnouncementsTab"
-        component={ParentAnnouncementsStack}
-        options={{
-          tabBarLabel: 'Updates',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="bell-ring-outline" color={color} size={size} />
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-}
-
 import { UsageTracker } from '@/components/UsageTracker';
 
 function MainApp() {
@@ -521,7 +432,6 @@ function MainApp() {
 
   const renderContent = () => {
     if (user?.role === 'teacher') return <TeacherTabs />;
-    if (user?.role === 'parent') return <ParentTabs />;
     return <StudentTabs />;
   };
 

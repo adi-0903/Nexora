@@ -4,7 +4,7 @@
     max-width: 1280px;
     margin: 0 auto;
     padding: 0.35rem 0 2.5rem;
-    color: #f8fafc;
+    color: #f7f6f2;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     display: flex;
     flex-direction: column;
@@ -17,8 +17,8 @@
     right: 0;
     width: 68%;
     height: 100vh;
-    background: url("/Gemini_Generated_Image_j3pc9wj3pc9wj3pc.png") 72% 35% / cover no-repeat;
-    opacity: 0.24;
+    background: url("/auth-aurora-bg.jpg") 72% 35% / cover no-repeat;
+    opacity: 0.3;
     mix-blend-mode: lighten;
     mask-image: radial-gradient(ellipse 75% 75% at 75% 40%, #000 18%, transparent 82%);
     -webkit-mask-image: radial-gradient(ellipse 75% 75% at 75% 40%, #000 18%, transparent 82%);
@@ -51,7 +51,7 @@
 .lb-subtitle {
     margin: 0.2rem 0 0;
     font-size: 0.88rem;
-    color: #94a3b8;
+    color: #9db3b5;
 }
 
 .lb-summary-chips {
@@ -62,7 +62,7 @@
 }
 
 .lb-chip {
-    background: linear-gradient(145deg, rgba(22, 31, 74, 0.56), rgba(11, 16, 42, 0.45));
+    background: linear-gradient(145deg, rgba(8, 28, 33, 0.56), rgba(11, 16, 42, 0.45));
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px;
     padding: 0.55rem 0.9rem;
@@ -84,9 +84,9 @@
     color: #ffffff;
 }
 
-.lb-chip-icon.purple { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
-.lb-chip-icon.amber { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
-.lb-chip-icon.cyan { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+.lb-chip-icon.purple { background: linear-gradient(135deg, #10e8c6, #f6b73c); }
+.lb-chip-icon.amber { background: linear-gradient(135deg, #f6b73c, #f6b73c); }
+.lb-chip-icon.cyan { background: linear-gradient(135deg, #10e8c6, #10e8c6); }
 
 .lb-chip-val {
     font-size: 0.95rem;
@@ -97,7 +97,7 @@
 
 .lb-chip-lbl {
     font-size: 0.7rem;
-    color: #94a3b8;
+    color: #9db3b5;
     margin-top: 0.1rem;
 }
 
@@ -143,7 +143,7 @@
     border-radius: 999px;
     padding: 0.48rem 1.1rem;
     background: transparent;
-    color: #cbd5e1;
+    color: #f7f6f2;
     font-size: 0.84rem;
     font-weight: 600;
     cursor: pointer;
@@ -156,15 +156,15 @@
 }
 
 .lb-tab.active {
-    background: linear-gradient(90deg, #4338ca, #6d28d9);
-    border-color: rgba(165, 180, 252, 0.35);
+    background: linear-gradient(90deg, #0d2b31, #f6b73c);
+    border-color: rgba(16, 232, 198, 0.35);
     color: #ffffff;
-    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.42);
+    box-shadow: 0 8px 22px rgba(16, 232, 198, 0.42);
 }
 
 .lb-participant-count {
     font-size: 0.78rem;
-    color: #94a3b8;
+    color: #9db3b5;
     font-weight: 600;
 }
 
@@ -178,7 +178,7 @@
 
 .lb-podium-card {
     position: relative;
-    background: linear-gradient(155deg, rgba(22, 31, 74, 0.56), rgba(11, 16, 42, 0.44));
+    background: linear-gradient(155deg, rgba(8, 28, 33, 0.56), rgba(11, 16, 42, 0.44));
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 18px;
     padding: 1.05rem 0.85rem;
@@ -200,7 +200,7 @@
 }
 
 .lb-podium-card.is-you {
-    border-color: rgba(167, 139, 250, 0.55);
+    border-color: rgba(16, 232, 198, 0.55);
 }
 
 .lb-podium-badge {
@@ -209,7 +209,7 @@
     font-size: 0.72rem;
     font-weight: 800;
     background: rgba(255, 255, 255, 0.1);
-    color: #e2e8f0;
+    color: #f7f6f2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -217,7 +217,7 @@
 
 .lb-podium-card.rank-1 .lb-podium-badge {
     background: rgba(251, 191, 36, 0.22);
-    color: #fbbf24;
+    color: #f6b73c;
 }
 
 .lb-podium-avatar {
@@ -253,12 +253,12 @@
 .lb-podium-xp {
     font-size: 0.78rem;
     font-weight: 700;
-    color: #a5b4fc;
+    color: #7ef3de;
 }
 
 /* Rankings Glass Table */
 .lb-card {
-    background: linear-gradient(145deg, rgba(22, 31, 74, 0.52), rgba(11, 16, 42, 0.42));
+    background: linear-gradient(145deg, rgba(8, 28, 33, 0.52), rgba(11, 16, 42, 0.42));
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 20px;
     padding: 0.65rem 0.75rem;
@@ -270,7 +270,7 @@
 .lb-loading {
     padding: 3rem 1rem;
     text-align: center;
-    color: #94a3b8;
+    color: #9db3b5;
     font-size: 0.9rem;
 }
 
@@ -295,9 +295,9 @@
 }
 
 .lb-row.highlight {
-    background: linear-gradient(90deg, rgba(79, 70, 229, 0.88), rgba(124, 58, 237, 0.78));
+    background: linear-gradient(90deg, rgba(16, 232, 198, 0.88), rgba(16, 232, 198, 0.78));
     border: 1px solid rgba(196, 181, 253, 0.42);
-    box-shadow: 0 10px 26px rgba(79, 70, 229, 0.42);
+    box-shadow: 0 10px 26px rgba(16, 232, 198, 0.42);
 }
 
 .lb-rank {
@@ -306,11 +306,11 @@
     justify-content: center;
     font-size: 0.96rem;
     font-weight: 800;
-    color: #e2e8f0;
+    color: #f7f6f2;
 }
 
 .lb-crown-gold {
-    color: #fbbf24;
+    color: #f6b73c;
     filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.55));
 }
 
@@ -343,11 +343,11 @@
     border: 2px solid rgba(255, 255, 255, 0.22);
 }
 
-.gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
-.teal { background: linear-gradient(135deg, #14b8a6, #0ea5e9); }
-.purple { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
-.amber { background: linear-gradient(135deg, #f97316, #eab308); }
-.blue { background: linear-gradient(135deg, #3b82f6, #6366f1); }
+.gold { background: linear-gradient(135deg, #f6b73c, #f6b73c); }
+.teal { background: linear-gradient(135deg, #14b8a6, #10e8c6); }
+.purple { background: linear-gradient(135deg, #f6b73c, #ff6b4a); }
+.amber { background: linear-gradient(135deg, #ff6b4a, #eab308); }
+.blue { background: linear-gradient(135deg, #10e8c6, #10e8c6); }
 
 .lb-identity {
     min-width: 0;
@@ -382,7 +382,7 @@
 .lb-bar-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #38bdf8, #a78bfa);
+    background: linear-gradient(90deg, #10e8c6, #7ef3de);
 }
 
 .lb-score {
@@ -400,7 +400,7 @@
 }
 
 .lb-spotlight-card {
-    background: linear-gradient(155deg, rgba(22, 31, 74, 0.56), rgba(11, 16, 42, 0.48));
+    background: linear-gradient(155deg, rgba(8, 28, 33, 0.56), rgba(11, 16, 42, 0.48));
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 20px;
     overflow: hidden;
@@ -441,14 +441,14 @@
     margin: 0;
     font-size: 1.3rem;
     font-weight: 800;
-    color: #fbbf24;
+    color: #f6b73c;
 }
 
 .lb-callout-sub {
     margin: 0 0 0.45rem;
     font-size: 0.96rem;
     font-weight: 600;
-    color: #e2e8f0;
+    color: #f7f6f2;
 }
 
 .lb-next-tier {
@@ -460,7 +460,7 @@
     display: flex;
     justify-content: space-between;
     font-size: 0.74rem;
-    color: #cbd5e1;
+    color: #f7f6f2;
     margin-bottom: 0.35rem;
 }
 
@@ -474,14 +474,14 @@
 .lb-next-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #fbbf24, #8b5cf6);
+    background: linear-gradient(90deg, #f6b73c, #f6b73c);
 }
 
 .lb-earn-cta {
-    border: 1px solid rgba(165, 180, 252, 0.35);
+    border: 1px solid rgba(16, 232, 198, 0.35);
     border-radius: 999px;
     padding: 0.56rem 1.35rem;
-    background: linear-gradient(90deg, #4338ca, #6d28d9);
+    background: linear-gradient(90deg, #0d2b31, #f6b73c);
     color: #ffffff;
     font-size: 0.8rem;
     font-weight: 700;
@@ -489,12 +489,12 @@
     align-items: center;
     gap: 0.4rem;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+    box-shadow: 0 8px 20px rgba(16, 232, 198, 0.4);
 }
 
 /* Ways to Earn XP Card */
 .lb-ways-card {
-    background: linear-gradient(145deg, rgba(22, 31, 74, 0.52), rgba(11, 16, 42, 0.42));
+    background: linear-gradient(145deg, rgba(8, 28, 33, 0.52), rgba(11, 16, 42, 0.42));
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 18px;
     padding: 1.05rem 1.15rem;
@@ -540,7 +540,7 @@
 .lb-way-label {
     flex: 1;
     font-size: 0.78rem;
-    color: #e2e8f0;
+    color: #f7f6f2;
 }
 
 .lb-way-xp {

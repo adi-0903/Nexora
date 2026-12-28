@@ -3,7 +3,7 @@ Enrollment views - Enroll, unenroll, check status.
 """
 import logging
 from django.utils import timezone
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 logger = logging.getLogger(__name__)
 
 from apps.core.permissions import IsStudent
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 from apps.courses.models import Course
 from apps.progress.models import CourseProgress
 
@@ -169,7 +170,11 @@ class TeacherEnrollmentsView(APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        course_id = request.query_params.get('course_id')
+        class _TeacherEnrollmentsQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            course_id = serializers.UUIDField(required=False)
+
+        params = validate_strict_query(request, _TeacherEnrollmentsQuerySerializer)
+        course_id = params.get('course_id')
         enrollments = Enrollment.objects.filter(course__teacher=request.user, is_active=True).select_related('student', 'course')
 
         if course_id:

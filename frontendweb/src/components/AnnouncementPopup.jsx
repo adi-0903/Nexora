@@ -141,11 +141,11 @@ export function AnnouncementPopup({ userRole, userData }) {
             glowColor: 'rgba(239, 68, 68, 0.3)',
         },
         personal: {
-            gradient: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+            gradient: 'linear-gradient(135deg, #0d9488 0%, #10e8c6 100%)',
             iconBg: '#e0e7ff',
-            iconColor: '#4f46e5',
+            iconColor: '#10e8c6',
             label: '📩 PERSONAL MESSAGE',
-            borderColor: '#818cf8',
+            borderColor: '#10e8c6',
             glowColor: 'rgba(99, 102, 241, 0.3)',
         },
     };
@@ -191,19 +191,12 @@ export function AnnouncementPopup({ userRole, userData }) {
                         </div>
                     )}
 
-                    {current.created_by_admin && !isPersonal && (
-                        <div className="ann-popup-admin-badge">
-                            <Shield size={12} />
-                            <span>Platform Announcement</span>
-                        </div>
-                    )}
-
                     <h3 className="ann-popup-title">{current.title}</h3>
                     <p className="ann-popup-content">{current.content}</p>
 
                     <div className="ann-popup-meta">
                         <span className="ann-popup-author">
-                            By {current.teacher_name || 'MentiQ Team'}
+                            By {current.teacher_name || 'NEXORA Team'}
                         </span>
                         <span className="ann-popup-date">
                             {new Date(current.created_at).toLocaleDateString('en-IN', {

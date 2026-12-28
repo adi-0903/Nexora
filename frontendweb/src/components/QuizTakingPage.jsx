@@ -171,10 +171,10 @@ export function QuizTakingPage({ quizId, userRole, onBack, onComplete }) {
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 marginBottom: '2rem',
-                background: 'linear-gradient(90deg, #1e1b4b 0%, #312e81 100%)',
+                background: 'linear-gradient(135deg, rgba(4, 21, 25, 0.92) 0%, rgba(7, 34, 39, 0.88) 100%)',
                 padding: '1.5rem 2rem',
                 borderRadius: '24px',
-                border: '1px solid rgba(99, 102, 241, 0.2)'
+                border: '1px solid rgba(16, 232, 198, 0.28)'
             }}>
                 <div>
                     <h2 style={{ color: 'white', margin: 0, fontSize: '1.5rem' }}>{quiz?.title}</h2>
@@ -195,7 +195,7 @@ export function QuizTakingPage({ quizId, userRole, onBack, onComplete }) {
             </div>
 
             <div className="quiz-progress-track" style={{ height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', marginBottom: '3rem', overflow: 'hidden' }}>
-                <div style={{ width: `${progress}%`, height: '100%', background: '#6366f1', transition: 'width 0.3s ease' }}></div>
+                <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg, #10e8c6, #f6b73c)', transition: 'width 0.3s ease' }}></div>
             </div>
 
             <div className="quiz-content-area" style={{ maxWidth: '800px', margin: '0 auto' }}>
@@ -220,9 +220,9 @@ export function QuizTakingPage({ quizId, userRole, onBack, onComplete }) {
                                 onClick={() => handleOptionSelect(currentQuestion.id, opt)}
                                 style={{
                                     padding: '1.5rem',
-                                    background: isSelected ? 'rgba(99, 102, 241, 0.1)' : 'rgba(255,255,255,0.03)',
+                                    background: isSelected ? 'rgba(16, 232, 198, 0.14)' : 'rgba(8, 28, 33, 0.65)',
                                     borderRadius: '20px',
-                                    border: isSelected ? '2px solid #6366f1' : '2px solid rgba(255,255,255,0.05)',
+                                    border: isSelected ? '2px solid #10e8c6' : '1px solid rgba(157, 179, 181, 0.16)',
                                     cursor: 'pointer',
                                     display: 'flex',
                                     alignItems: 'center',
@@ -234,17 +234,17 @@ export function QuizTakingPage({ quizId, userRole, onBack, onComplete }) {
                                     width: '32px',
                                     height: '32px',
                                     borderRadius: '8px',
-                                    background: isSelected ? '#6366f1' : 'rgba(255,255,255,0.1)',
+                                    background: isSelected ? '#10e8c6' : 'rgba(247, 246, 242, 0.1)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    color: 'white',
+                                    color: isSelected ? '#06161a' : '#f7f6f2',
                                     fontWeight: 'bold',
                                     textTransform: 'uppercase'
                                 }}>
                                     {opt}
                                 </div>
-                                <span style={{ color: isSelected ? 'white' : '#94a3b8', fontSize: '1.1rem' }}>{label}</span>
+                                <span style={{ color: isSelected ? 'white' : '#9db3b5', fontSize: '1.1rem' }}>{label}</span>
                             </div>
                         );
                     })}
@@ -261,7 +261,7 @@ export function QuizTakingPage({ quizId, userRole, onBack, onComplete }) {
                         <span>You have {questions.length - Object.keys(answers).length} unanswered question(s). Submit anyway?</span>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
                             <button type="button" onClick={() => setConfirmUnanswered(false)} style={{ padding: '6px 14px', borderRadius: '8px', background: 'rgba(255,255,255,0.08)', color: 'white', border: 'none', cursor: 'pointer' }}>Cancel</button>
-                            <button type="button" onClick={() => submitAssessment(true)} style={{ padding: '6px 14px', borderRadius: '8px', background: '#6366f1', color: 'white', border: 'none', fontWeight: 600, cursor: 'pointer' }}>Confirm Submit</button>
+                            <button type="button" onClick={() => submitAssessment(true)} style={{ padding: '6px 14px', borderRadius: '8px', background: '#10e8c6', color: '#06161a', border: 'none', fontWeight: 700, cursor: 'pointer' }}>Confirm Submit</button>
                         </div>
                     </div>
                 )}
@@ -270,7 +270,7 @@ export function QuizTakingPage({ quizId, userRole, onBack, onComplete }) {
                     <button
                         onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
                         disabled={currentIndex === 0}
-                        style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', opacity: currentIndex === 0 ? 0.3 : 1 }}
+                        style={{ background: 'transparent', border: 'none', color: '#9db3b5', cursor: 'pointer', opacity: currentIndex === 0 ? 0.3 : 1 }}
                     >
                         PREVIOUS QUESTION
                     </button>

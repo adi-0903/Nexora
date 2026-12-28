@@ -4,11 +4,12 @@ import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { LoginPage } from './components/LoginPage';
 import { AnnouncementPopup } from './components/AnnouncementPopup';
+import { NexoraWordmark } from './components/NexoraWordmark';
 import api from './api';
 
 const RESTORABLE_PAGES = new Set([
     'dashboard', 'courses', 'assignments', 'quizzes', 'progress', 'community', 'classroom', 'doubts', 'badges', 'leaderboard', 'premium',
-    'notifications', 'contact', 'profile', 'course_catalog', 'parents',
+    'notifications', 'contact', 'profile', 'course_catalog',
 ]);
 
 const NAV_CTX_KEY = 'mentiq_nav_ctx';
@@ -60,7 +61,6 @@ function getPageFromHash() {
 // Lazy-loaded role dashboards & feature pages
 const StudentDashboard = lazy(() => import('./components/StudentDashboard').then(m => ({ default: m.StudentDashboard })));
 const TeacherDashboard = lazy(() => import('./components/TeacherDashboard').then(m => ({ default: m.TeacherDashboard })));
-const ParentDashboard = lazy(() => import('./components/ParentDashboard').then(m => ({ default: m.ParentDashboard })));
 const ProfilePage = lazy(() => import('./components/ProfilePage').then(m => ({ default: m.ProfilePage })));
 const NotificationsPage = lazy(() => import('./components/NotificationsPage').then(m => ({ default: m.NotificationsPage })));
 const ContactUsPage = lazy(() => import('./components/ContactUsPage').then(m => ({ default: m.ContactUsPage })));
@@ -78,7 +78,6 @@ const AttendanceMarkingPage = lazy(() => import('./components/AttendanceMarkingP
 const CourseCatalogPage = lazy(() => import('./components/CourseCatalogPage').then(m => ({ default: m.CourseCatalogPage })));
 const ClassroomPage = lazy(() => import('./components/ClassroomPage').then(m => ({ default: m.ClassroomPage })));
 const LessonViewPage = lazy(() => import('./components/LessonViewPage').then(m => ({ default: m.LessonViewPage })));
-const TeacherParents = lazy(() => import('./components/TeacherParents').then(m => ({ default: m.TeacherParents })));
 const BadgeGallery = lazy(() => import('./components/BadgeGallery'));
 const LeaderboardPage = lazy(() => import('./components/LeaderboardPage'));
 const PremiumPage = lazy(() => import('./components/PremiumPage'));
@@ -86,20 +85,24 @@ const PremiumPage = lazy(() => import('./components/PremiumPage'));
 class PageErrorBoundary extends React.Component {
     constructor(props) {
         super(props);
-        this.state = { hasError: false };
+        this.state = { hasError: false, refId: '' };
     }
 
     static getDerivedStateFromError() {
-        return { hasError: true };
+        const refId = `UI-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
+        return { hasError: true, refId };
     }
 
-    componentDidCatch(error, info) {
-        console.error('View render error:', error, info);
+    componentDidCatch() {
+        // Avoid logging component stacks or sensitive props in production browsers
+        if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
+            console.error('View render error', this.state.refId);
+        }
     }
 
     componentDidUpdate(prevProps) {
         if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
-            this.setState({ hasError: false });
+            this.setState({ hasError: false, refId: '' });
         }
     }
 
@@ -108,11 +111,16 @@ class PageErrorBoundary extends React.Component {
             return (
                 <div className="premium-page-wrapper" style={{ textAlign: 'center', padding: '4rem 2rem' }}>
                     <h2 style={{ color: 'white', marginBottom: '0.75rem' }}>Something went wrong loading this view</h2>
-                    <p style={{ color: '#94a3b8', marginBottom: '1.5rem' }}>Please return to your dashboard and try again.</p>
+                    <p style={{ color: '#94a3b8', marginBottom: '0.75rem' }}>Please return to your dashboard and try again.</p>
+                    {this.state.refId && (
+                        <p style={{ color: '#64748b', fontSize: '0.8rem', fontFamily: 'monospace', marginBottom: '1.5rem' }}>
+                            Reference: {this.state.refId}
+                        </p>
+                    )}
                     <button
                         className="cyber-submit-btn"
                         onClick={() => {
-                            this.setState({ hasError: false });
+                            this.setState({ hasError: false, refId: '' });
                             this.props.onRecover?.();
                         }}
                     >
@@ -142,6 +150,11 @@ function App() {
     const [isInitializing, setIsInitializing] = useState(() =>
         typeof window !== 'undefined' ? Boolean(localStorage.getItem('accessToken')) : false
     );
+    const [splashMinDone, setSplashMinDone] = useState(() =>
+        typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test'
+    );
+    const [splashPhase, setSplashPhase] = useState(0);
+    const [splashLeaving, setSplashLeaving] = useState(false);
     const [selectedCourseId, setSelectedCourseId] = useState(initialCtx.selectedCourseId || null);
     const [selectedQuizId, setSelectedQuizId] = useState(initialCtx.selectedQuizId || null);
     const [quizResult, setQuizResult] = useState(initialCtx.quizResult || null);
@@ -268,39 +281,74 @@ function App() {
         return () => window.removeEventListener('auth:session_expired', handleSessionExpired);
     }, []);
 
-    if (isInitializing) {
-        return (
-            <div className="splash-screen" role="status" aria-live="polite" aria-label="Preparing your MentiQ workspace">
-                <div className="splash-grid-bg" aria-hidden="true" />
-                <div className="splash-glow splash-glow-primary" aria-hidden="true" />
-                <div className="splash-glow splash-glow-secondary" aria-hidden="true" />
+    useEffect(() => {
+        if (typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test') {
+            return undefined;
+        }
+        const t1 = setTimeout(() => setSplashPhase(1), 950);
+        const t2 = setTimeout(() => setSplashPhase(2), 1950);
+        const t3 = setTimeout(() => setSplashLeaving(true), 2650);
+        const t4 = setTimeout(() => setSplashMinDone(true), 3100);
+        return () => {
+            clearTimeout(t1);
+            clearTimeout(t2);
+            clearTimeout(t3);
+            clearTimeout(t4);
+        };
+    }, []);
 
-                <div className="splash-card">
-                    <div className="splash-orb-stage" aria-hidden="true">
-                        <div className="splash-orbit-ring" />
-                        <div className="splash-orb">
-                            <div className="splash-orb-inner">
-                                <img src="/Logo.png" alt="MentiQ" className="splash-logo-img" />
+    if (isInitializing || !splashMinDone) {
+        const phaseLabels = [
+            'Initializing NEXORA',
+            'Syncing your workspace',
+            'Launching learning hub',
+        ];
+        return (
+            <div
+                className={`splash-screen ${splashLeaving && !isInitializing ? 'is-leaving' : ''}`}
+                role="status"
+                aria-live="polite"
+                aria-label="Preparing your NEXORA workspace"
+            >
+                <div className="nxs-bg-photo" aria-hidden="true" />
+                <div className="nxs-bg-vignette" aria-hidden="true" />
+                <div className="nxs-ambient nxs-ambient-lime" aria-hidden="true" />
+                <div className="nxs-ambient nxs-ambient-teal" aria-hidden="true" />
+                <div className="nxs-sheen" aria-hidden="true" />
+                <div className="nxs-particles" aria-hidden="true">
+                    <span className="nxs-p p1" />
+                    <span className="nxs-p p2" />
+                    <span className="nxs-p p3" />
+                    <span className="nxs-p p4" />
+                    <span className="nxs-p p5" />
+                    <span className="nxs-p p6" />
+                    <span className="nxs-p p7" />
+                    <span className="nxs-p p8" />
+                </div>
+                <div className="nxs-grid" aria-hidden="true" />
+
+                <div className="nxs-stage">
+                    <div className="nxs-lockup">
+                        <div className="nxs-emblem-wrap">
+                            <img src="/nexora-emblem.png" alt="NEXORA" className="nxs-emblem" />
+                        </div>
+
+                        <div className="nxs-wordmark-box">
+                            <div className="nxs-wordmark-reveal">
+                                <NexoraWordmark />
                             </div>
+                            <span className="nxs-tm" aria-hidden="true">TM</span>
                         </div>
                     </div>
 
-                    <h1 className="splash-title">MentiQ</h1>
-                    <div className="splash-pill-tag">Learn &bull; Practice &bull; Grow</div>
-
-                    <div className="splash-status-row">
-                        <span className="splash-live-dot" aria-hidden="true" />
-                        <p className="splash-subtitle">Syncing your learning workspace...</p>
+                    <div className="nxs-progress-wrap" aria-hidden="true">
+                        <div className="nxs-progress-track">
+                            <div className="nxs-progress-fill" />
+                        </div>
                     </div>
 
-                    <div className="splash-loader">
-                        <div className="splash-loader-bar" />
-                    </div>
-
-                    <div className="splash-modules" aria-hidden="true">
-                        <span className="splash-module-chip">Courses</span>
-                        <span className="splash-module-chip delay-1">Progress</span>
-                        <span className="splash-module-chip delay-2">AI Tutor</span>
+                    <div className="nxs-caption" key={splashPhase}>
+                        {phaseLabels[splashPhase] || phaseLabels[0]}
                     </div>
                 </div>
             </div>
@@ -346,7 +394,6 @@ function App() {
 
     const isTeacher = userRole === 'teacher';
     const isStudent = userRole === 'student';
-    const isParent = userRole === 'parent';
     const shouldHideHeader = currentPage !== 'dashboard';
 
     const renderPageContent = () => {
@@ -374,10 +421,9 @@ function App() {
             );
         }
 
-        if (!isParent) {
-            if (currentPage === 'community') {
-                return <CommunityPage userData={userData} onUpgrade={() => navigateTo('premium')} />;
-            }
+        if (currentPage === 'community') {
+            return <CommunityPage userData={userData} onUpgrade={() => navigateTo('premium')} />;
+        }
             if (currentPage === 'progress') {
                 return <ProgressPage userData={userData} onUpgrade={() => navigateTo('premium')} />;
             }
@@ -499,12 +545,8 @@ function App() {
                     />
                 );
             }
-        }
 
         if (isTeacher) {
-            if (currentPage === 'parents') {
-                return <TeacherParents onBack={() => navigateTo('dashboard')} />;
-            }
             if (currentPage === 'curriculum_management') {
                 return (
                     <CurriculumManagementPage
@@ -562,9 +604,6 @@ function App() {
         }
 
         // ══════════ ROLE DASHBOARD FALLBACKS ══════════
-        if (isParent) {
-            return <ParentDashboard userData={userData} />;
-        }
         if (isTeacher) {
             return (
                 <TeacherDashboard
@@ -582,7 +621,6 @@ function App() {
                 onOpenCommunity={() => navigateTo('community')}
                     onOpenClassroom={() => navigateTo('classroom')}
                     onOpenDoubts={() => navigateTo('doubts')}
-                    onOpenParents={() => navigateTo('parents')}
                 />
             );
         }
@@ -618,7 +656,6 @@ function App() {
                 userData={userData}
                 onOpenBadges={() => navigateTo('badges')}
                 onOpenLeaderboard={() => navigateTo('leaderboard')}
-                onOpenParents={() => navigateTo('parents')}
                 onOpenCatalog={() => navigateTo('course_catalog')}
                 onOpenPremium={() => navigateTo('premium')}
                 onOpenProfile={() => navigateTo('profile')}

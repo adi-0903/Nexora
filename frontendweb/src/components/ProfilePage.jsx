@@ -123,8 +123,7 @@ export function ProfilePage({ userData, onLogout, onUpdateProfile }) {
         setSaveMsg({ type: '', text: '' });
     }, [activeTab]);
 
-    const roleLabel =
-        userData?.role === 'parent' ? 'Parent' : userData?.role === 'teacher' ? 'Instructor' : 'Student';
+    const roleLabel = userData?.role === 'teacher' ? 'Instructor' : 'Student';
     const currentAvatar =
         profileAvatar || getDefaultPortrait(userData?.name || name || 'Learner', roleLabel);
 

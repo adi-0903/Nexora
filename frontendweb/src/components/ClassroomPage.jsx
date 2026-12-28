@@ -506,7 +506,7 @@ export function ClassroomPage({ userRole, userData, onUpgrade }) {
                 <UpgradeLockCard
                     compact
                     title="Recorded Lectures Included • Live Lectures Locked"
-                    description={`Your current plan (${planName}) lets you watch recorded lectures only. Upgrade to MentiQ Pro or Ultimate to attend live interactive sessions.`}
+                    description={`Your current plan (${planName}) lets you watch recorded lectures only. Upgrade to NEXORA Pro or Ultimate to attend live interactive sessions.`}
                     requiredPlan="Pro or Ultimate"
                     ctaLabel="Upgrade to Pro"
                     onUpgrade={onUpgrade}
@@ -519,7 +519,7 @@ export function ClassroomPage({ userRole, userData, onUpgrade }) {
             <div className="lc-top-grid">
                 <div
                     className="lc-hero"
-                    style={{ backgroundImage: 'url("/live-classes-hero.jpg")' }}
+                    style={{ backgroundImage: 'linear-gradient(105deg, rgba(4, 21, 25, 0.94) 0%, rgba(7, 34, 39, 0.62) 56%, rgba(255, 107, 74, 0.22) 100%), url("/auth-aurora-bg.jpg")', backgroundPosition: 'right 28%', backgroundSize: 'cover' }}
                 >
                     <div className="lc-hero-overlay" />
                     <div className="lc-hero-content">
@@ -535,7 +535,7 @@ export function ClassroomPage({ userRole, userData, onUpgrade }) {
                         </h1>
                         <p className="lc-hero-sub">
                             {isRecordedOnlyMode
-                                ? 'Revisit recorded sessions anytime. Live classes require MentiQ Pro or Ultimate.'
+                                ? 'Revisit recorded sessions anytime. Live classes require NEXORA Pro or Ultimate.'
                                 : 'Join interactive live sessions, ask questions and level up your skills.'}
                         </p>
                         <div className="lc-hero-actions">
@@ -715,7 +715,7 @@ export function ClassroomPage({ userRole, userData, onUpgrade }) {
 
                     {isRecordedOnlyMode ? (
                         <div className="lc-empty-box">
-                            <p>Live streaming sessions are reserved for MentiQ Pro &amp; Ultimate students.</p>
+                            <p>Live streaming sessions are reserved for NEXORA Pro &amp; Ultimate students.</p>
                         </div>
                     ) : activeLiveSession ? (
                         <div className="lc-featured-body">

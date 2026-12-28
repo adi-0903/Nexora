@@ -5,6 +5,7 @@ import uuid
 from django.conf import settings
 from django.db import models
 from apps.core.models import TimeStampedModel
+from apps.core.validators import RandomUploadPath
 
 
 # ─────────────────────────────────────────────────────────────
@@ -32,7 +33,7 @@ class AchievementBadge(TimeStampedModel):
     # Visual assets
     icon_url = models.URLField(help_text="URL to badge icon image")
     animated_icon_url = models.URLField(blank=True, null=True, help_text="Optional animated version")
-    certificate_template = models.FileField(upload_to='certificates/', blank=True, null=True)
+    certificate_template = models.FileField(upload_to=RandomUploadPath('certificates'), blank=True, null=True)
     
     # Earning criteria
     criteria_type = models.CharField(max_length=50, help_text="e.g., 'quiz_mastery', 'streak_master', 'course_completion'")

@@ -23,7 +23,7 @@ interface OnboardingScreenProps {
 const SLIDES = [
     {
         id: '1',
-        title: 'Welcome to MentIQ',
+        title: 'Welcome to NEXORA',
         description: 'Experience a revolutionary way to learn and grow. Your personalized journey to excellence starts here.',
         icon: 'school-outline',
         colors: ['#020617', '#0f766e', '#5eead4'], // Obsidian -> Teal -> Mint Glow
@@ -45,7 +45,7 @@ const SLIDES = [
     {
         id: '4',
         title: 'Achieve Your Goals',
-        description: 'Track your progress, earn certificates, and bloom into the best version of yourself with MentIQ.',
+        description: 'Track your progress, earn certificates, and bloom into the best version of yourself with NEXORA.',
         icon: 'trophy-variant-outline',
         colors: ['#020617', '#9f1239', '#fda4af'], // Obsidian -> Crimson -> Peach Glow
     },

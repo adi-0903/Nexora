@@ -21,7 +21,7 @@ function QuizEmblem({ theme }) {
                     <defs>
                         <linearGradient id="pyBlue" x1="8" y1="6" x2="38" y2="38" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#60a5fa" />
-                            <stop offset="100%" stopColor="#2563eb" />
+                            <stop offset="100%" stopColor="#10e8c6" />
                         </linearGradient>
                         <linearGradient id="pyGold" x1="26" y1="26" x2="56" y2="58" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#fde047" />
@@ -135,7 +135,7 @@ export function QuizzesPage({ onTakeQuiz, onBrowseCourses, userData, onUpgrade }
 
                 <UpgradeLockCard
                     title="Quizzes Require a Paid Plan"
-                    description={`Your current plan (${planName}) includes course access only. Upgrade to MentiQ Starter, Pro, or Ultimate to take interactive quizzes and track scores.`}
+                    description={`Your current plan (${planName}) includes course access only. Upgrade to NEXORA Starter, Pro, or Ultimate to take interactive quizzes and track scores.`}
                     requiredPlan="Starter, Pro, or Ultimate"
                     onUpgrade={onUpgrade}
                     onSecondaryAction={onBrowseCourses}

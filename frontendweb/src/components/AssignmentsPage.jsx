@@ -267,8 +267,8 @@ export function AssignmentsPage({ onSelectCourse, onBrowseCourses, userData, onU
                         <svg width="62" height="62" viewBox="0 0 62 62">
                             <defs>
                                 <linearGradient id="asgRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stopColor="#38bdf8" />
-                                    <stop offset="100%" stopColor="#8b5cf6" />
+                                    <stop offset="0%" stopColor="#10e8c6" />
+                                    <stop offset="100%" stopColor="#f6b73c" />
                                 </linearGradient>
                             </defs>
                             <circle
@@ -417,7 +417,7 @@ export function AssignmentsPage({ onSelectCourse, onBrowseCourses, userData, onU
             {/* Stay on Track Bottom Banner */}
             <div
                 className="asg-promo-banner"
-                style={{ backgroundImage: 'url("/Neon Graduation Checklist Banner.png")' }}
+                style={{ backgroundImage: 'linear-gradient(100deg, rgba(4, 21, 25, 0.92) 0%, rgba(7, 34, 39, 0.55) 55%, rgba(246, 183, 60, 0.16) 100%), url("/auth-aurora-bg.jpg")', backgroundPosition: 'center 65%', backgroundSize: 'cover' }}
             >
                 <div className="asg-promo-scrim" />
                 <div className="asg-promo-spacer" />
@@ -465,7 +465,7 @@ export function AssignmentsPage({ onSelectCourse, onBrowseCourses, userData, onU
                     >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '12px' }}>
                             <div>
-                                <div style={{ fontSize: '0.78rem', color: '#a5b4fc', marginBottom: '4px' }}>
+                                <div style={{ fontSize: '0.78rem', color: '#7ef3de', marginBottom: '4px' }}>
                                     {activeAssignment.courseTitle} • Max {activeAssignment.maxPoints} pts
                                 </div>
                                 <h3 style={{ margin: 0, fontSize: '1.15rem' }}>{activeAssignment.title}</h3>

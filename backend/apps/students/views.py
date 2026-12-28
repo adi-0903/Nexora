@@ -9,8 +9,11 @@ from django.contrib.auth import get_user_model
 from django.db import connection
 from django.db.models import Avg, Count, ExpressionWrapper, F, FloatField, Q, Sum
 from django.db.utils import DatabaseError
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.throttling import UserRateThrottle
+from apps.core.throttles import StudentMessageThrottle
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -634,8 +637,20 @@ class StudentBrowseCoursesView(generics.ListAPIView):
         if user.grade_level:
             queryset = queryset.filter(grade_level=user.grade_level)
 
+        class _BrowseCoursesQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            search = serializers.CharField(required=False, allow_blank=True, max_length=120)
+            category = serializers.CharField(required=False, allow_blank=True, max_length=60)
+            level = serializers.CharField(required=False, allow_blank=True, max_length=32)
+            sort = serializers.ChoiceField(
+                choices=['created_at', '-created_at', 'title', '-title'],
+                required=False,
+                default='-created_at',
+            )
+
+        params = validate_strict_query(self.request, _BrowseCoursesQuerySerializer)
+
         # Search
-        search = self.request.query_params.get('search', '')
+        search = params.get('search', '')
         if search:
             queryset = queryset.filter(
                 Q(title__icontains=search) |
@@ -644,20 +659,18 @@ class StudentBrowseCoursesView(generics.ListAPIView):
             )
 
         # Filter by category
-        category = self.request.query_params.get('category', '')
+        category = params.get('category', '')
         if category:
             queryset = queryset.filter(category__iexact=category)
 
         # Filter by level
-        level = self.request.query_params.get('level', '')
+        level = params.get('level', '')
         if level:
             queryset = queryset.filter(level__iexact=level)
 
         # Sorting
-        sort = self.request.query_params.get('sort', '-created_at')
-        allowed_sorts = ['created_at', '-created_at', 'title', '-title']
-        if sort in allowed_sorts:
-            queryset = queryset.order_by(sort)
+        sort = params.get('sort', '-created_at')
+        queryset = queryset.order_by(sort)
 
         return queryset
 class StudentSessionBookingCreateView(generics.CreateAPIView):
@@ -706,6 +719,7 @@ class StudentMessageTeacherView(generics.CreateAPIView):
     """
     serializer_class = MentorMessageSerializer
     permission_classes = [IsAuthenticated, IsStudent]
+    throttle_classes = [UserRateThrottle, StudentMessageThrottle]
 
     def perform_create(self, serializer):
         msg = serializer.save(sender=self.request.user)
@@ -758,8 +772,12 @@ class StudentProgressAnalyticsView(APIView):
         if denied is not None:
             return denied
 
+        class _TimeframeQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            timeframe = serializers.ChoiceField(choices=['3m', '6m', '1y'], required=False, default='6m')
+
         student = request.user
-        timeframe = (request.query_params.get('timeframe') or '6m').lower()
+        params = validate_strict_query(request, _TimeframeQuerySerializer)
+        timeframe = params.get('timeframe', '6m')
         month_count = 3 if timeframe == '3m' else 12 if timeframe == '1y' else 6
 
         enrolled_ids = list(

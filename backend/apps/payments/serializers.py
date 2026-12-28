@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 from .models import Payment, PremiumPlan, StudentSubscription
 
 
@@ -33,7 +34,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class CreateCheckoutSerializer(serializers.Serializer):
+class CreateCheckoutSerializer(StrictFieldsMixin, serializers.Serializer):
     """Input for creating a Stripe checkout session."""
     course_id = serializers.UUIDField()
 

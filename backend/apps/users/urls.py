@@ -10,7 +10,7 @@ urlpatterns = [
     path('login/', views.LoginView.as_view(), name='login'),
     path('register/', views.RegisterView.as_view(), name='register'),
     path('logout/', views.LogoutView.as_view(), name='logout'),
-    path('token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
+    path('token/refresh/', views.ThrottledTokenRefreshView.as_view(), name='token-refresh'),
 
     # Profile
     path('profile/', views.ProfileView.as_view(), name='profile'),

@@ -36,29 +36,29 @@ export function QuizResultPage({ result, onBack, onRetake }) {
                 <h1 style={{ color: 'white', fontSize: '3rem', marginBottom: '0.5rem', fontWeight: '800' }}>
                     {isPassed ? 'Mastery Achieved!' : 'Growth Opportunity'}
                 </h1>
-                <p style={{ color: '#94a3b8', fontSize: '1.2rem', marginBottom: '3rem' }}>
+                <p style={{ color: '#9db3b5', fontSize: '1.2rem', marginBottom: '3rem' }}>
                     {isPassed
                         ? "Excellent performance! You've successfully demonstrated your understanding of the material."
                         : "Almost there! A bit more review and you'll definitely conquer this challenge."}
                 </p>
 
                 <div className="score-hub" style={{
-                    background: 'rgba(255,255,255,0.03)',
+                    background: 'rgba(8, 28, 33, 0.72)',
                     padding: '2rem',
                     borderRadius: '32px',
-                    border: '1px solid rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(16, 232, 198, 0.22)',
                     marginBottom: '3rem',
                     display: 'flex',
                     justifyContent: 'space-around',
                     alignItems: 'center'
                 }}>
                     <div className="score-item">
-                        <span style={{ display: 'block', color: '#94a3b8', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '8px' }}>Final Grade</span>
+                        <span style={{ display: 'block', color: '#9db3b5', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '8px' }}>Final Grade</span>
                         <span style={{ display: 'block', color: isPassed ? '#10b981' : '#ef4444', fontSize: '3rem', fontWeight: '900' }}>{Math.round(score)}%</span>
                     </div>
                     <div style={{ width: '1px', height: '40px', background: 'rgba(255,255,255,0.1)' }}></div>
                     <div className="score-item">
-                        <span style={{ display: 'block', color: '#94a3b8', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '8px' }}>Correct Answers</span>
+                        <span style={{ display: 'block', color: '#9db3b5', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '8px' }}>Correct Answers</span>
                         <span style={{ display: 'block', color: 'white', fontSize: '2.5rem', fontWeight: '800' }}>{result.score}/{result.total_questions}</span>
                     </div>
                 </div>

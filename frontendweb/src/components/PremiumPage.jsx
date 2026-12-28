@@ -114,7 +114,7 @@ export function PremiumPage({ onBrowseCourses, onSubscriptionUpdated }) {
             <section className="prm-hero">
                 <div className="prm-hero-badge">
                     <Crown size={14} />
-                    <span>MentiQ Premium</span>
+                    <span>NEXORA Premium</span>
                 </div>
                 <h1 className="prm-title">
                     Unlock Your Full <span className="prm-title-accent">Learning Potential</span>
@@ -177,7 +177,7 @@ export function PremiumPage({ onBrowseCourses, onSubscriptionUpdated }) {
             {loading ? (
                 <div className="prm-loading-card">
                     <RefreshCw size={24} className="prm-spin" />
-                    <span>Loading MentiQ Premium plans...</span>
+                    <span>Loading NEXORA Premium plans...</span>
                 </div>
             ) : sortedPlans.length === 0 ? (
                 <div className="prm-loading-card">
@@ -297,8 +297,8 @@ export function PremiumPage({ onBrowseCourses, onSubscriptionUpdated }) {
                                                 : isCurrent
                                                   ? 'Current Plan'
                                                   : activePlanId
-                                                    ? `Switch to ${plan.name.replace('MentiQ ', '')}`
-                                                    : `Choose ${plan.name.replace('MentiQ ', '')}`}
+                                                    ? `Switch to ${plan.name.replace(/^(MentiQ|NEXORA)\s+/i, '')}`
+                                                    : `Choose ${plan.name.replace(/^(MentiQ|NEXORA)\s+/i, '')}`}
                                         </span>
                                         {!isCurrent && <ArrowRight size={15} />}
                                     </button>
@@ -311,7 +311,7 @@ export function PremiumPage({ onBrowseCourses, onSubscriptionUpdated }) {
                     <section className="prm-compare-card" aria-label="Plan comparison">
                         <div className="prm-compare-head">
                             <h2>Compare Plan Benefits</h2>
-                            <p>Every feature included across MentiQ plans at a glance</p>
+                            <p>Every feature included across NEXORA plans at a glance</p>
                         </div>
 
                         <div className="prm-compare-table-wrap">

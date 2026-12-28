@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "MentIQ",
-    "slug": "mentiq",
+    "name": "NEXORA",
+    "slug": "nexora",
     "version": "1.2.0",
     "orientation": "portrait",
-    "icon": "./assets/images/Logo.png",
+    "icon": "./assets/images/nexora-emblem.png",
     "scheme": "elearningapp",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -46,7 +46,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/Logo.png"
+      "favicon": "./assets/images/nexora-emblem.png"
     },
     "plugins": [
       "expo-router",

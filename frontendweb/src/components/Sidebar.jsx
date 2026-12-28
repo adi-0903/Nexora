@@ -6,19 +6,20 @@ import {
     Bot,
     FileText,
     CheckSquare,
-    ArrowDownCircle,
+    TrendingUp,
     ShieldCheck,
     Users,
     Trophy,
-    Settings,
     Crown,
     ChevronLeft,
     ChevronRight,
     ArrowRight,
     Lock,
+    LogOut,
 } from 'lucide-react';
 import './Sidebar.css';
-import { getPlanName, getPlanTier, hasFeatureAccess } from '../utils/helpers';
+import { NexoraWordmark } from './NexoraWordmark';
+import { getDefaultPortrait, getPlanName, getPlanTier, hasFeatureAccess } from '../utils/helpers';
 
 export function Sidebar({
     onOpenContact,
@@ -30,12 +31,12 @@ export function Sidebar({
     onOpenCommunity,
     onOpenClassroom,
     onOpenDoubts,
+    onLogout,
     currentPage,
     userRole,
     userData,
     onOpenBadges,
     onOpenLeaderboard,
-    onOpenParents,
     onOpenCatalog,
     onOpenPremium,
     onOpenProfile,
@@ -45,141 +46,206 @@ export function Sidebar({
     const isStudent = userRole === 'student';
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [showTooltip, setShowTooltip] = useState(null);
-    const [activeKey, setActiveKey] = useState(null);
 
-    const toggleCollapse = () => setIsCollapsed(!isCollapsed);
+    const toggleCollapse = () => setIsCollapsed((prev) => !prev);
 
-    const studentNavItems = [
-        { key: 'dashboard', page: 'dashboard', icon: <Home size={18} />, label: 'Dashboard', onClick: onGoHome },
-        { key: 'courses', page: 'courses', icon: <BookOpen size={18} />, label: 'My Courses', onClick: onOpenCourses },
-        { key: 'classroom', page: 'classroom', feature: 'live_classes_access', icon: <Video size={18} />, label: 'Live Classes', onClick: onOpenClassroom },
-        { key: 'doubts', page: 'doubts', feature: 'ai_tutor_access', icon: <Bot size={18} />, label: 'AI Tutor', onClick: onOpenDoubts },
-        { key: 'assignments', page: 'assignments', feature: 'assignments_access', icon: <FileText size={18} />, label: 'Assignments', onClick: onOpenAssignments || onOpenCourses },
-        { key: 'quizzes', page: 'quizzes', feature: 'quizzes_access', icon: <CheckSquare size={18} />, label: 'Quizzes', onClick: onOpenQuizzes || onOpenCourses },
-        { key: 'progress', page: 'progress', feature: 'analytics_access', icon: <ArrowDownCircle size={18} />, label: 'Progress', onClick: onOpenProgress || onOpenBadges },
-        { key: 'certificates', page: 'badges', feature: 'certificate_access', icon: <ShieldCheck size={18} />, label: 'Certificates', onClick: onOpenBadges },
-        { key: 'community', page: 'community', feature: 'community_access', icon: <Users size={18} />, label: 'Community', onClick: onOpenCommunity || onOpenNotifications || onOpenContact },
-        { key: 'leaderboard', page: 'leaderboard', feature: 'leaderboard_access', icon: <Trophy size={18} />, label: 'Leaderboard', onClick: onOpenLeaderboard },
-        { key: 'settings', page: 'profile', icon: <Settings size={18} />, label: 'Settings', onClick: onOpenProfile || onOpenContact },
+    const studentSections = [
+        {
+            label: 'Learning',
+            items: [
+                { key: 'dashboard', page: 'dashboard', icon: <Home size={18} />, label: 'Dashboard', onClick: onGoHome },
+                { key: 'courses', page: 'courses', icon: <BookOpen size={18} />, label: 'My Courses', onClick: onOpenCourses },
+                { key: 'classroom', page: 'classroom', feature: 'live_classes_access', icon: <Video size={18} />, label: 'Live Classes', onClick: onOpenClassroom },
+                { key: 'doubts', page: 'doubts', feature: 'ai_tutor_access', icon: <Bot size={18} />, label: 'AI Tutor', onClick: onOpenDoubts },
+            ],
+        },
+        {
+            label: 'Practice & Growth',
+            items: [
+                { key: 'assignments', page: 'assignments', feature: 'assignments_access', icon: <FileText size={18} />, label: 'Assignments', onClick: onOpenAssignments || onOpenCourses },
+                { key: 'quizzes', page: 'quizzes', feature: 'quizzes_access', icon: <CheckSquare size={18} />, label: 'Quizzes', onClick: onOpenQuizzes || onOpenCourses },
+                { key: 'progress', page: 'progress', feature: 'analytics_access', icon: <TrendingUp size={18} />, label: 'Progress', onClick: onOpenProgress || onOpenBadges },
+                { key: 'badges', page: 'badges', feature: 'certificate_access', icon: <ShieldCheck size={18} />, label: 'Certificates', onClick: onOpenBadges },
+            ],
+        },
+        {
+            label: 'Community',
+            items: [
+                { key: 'community', page: 'community', feature: 'community_access', icon: <Users size={18} />, label: 'Community', onClick: onOpenCommunity || onOpenNotifications || onOpenContact },
+                { key: 'leaderboard', page: 'leaderboard', feature: 'leaderboard_access', icon: <Trophy size={18} />, label: 'Leaderboard', onClick: onOpenLeaderboard },
+            ],
+        },
     ];
 
-    const navItems = isStudent ? studentNavItems : [
-        { key: 'dashboard', page: 'dashboard', icon: <Home size={18} />, label: 'Dashboard', onClick: onGoHome },
-        ...(userRole === 'parent' ? [] : [
-            { key: 'courses', page: 'courses', icon: <BookOpen size={18} />, label: 'My Courses', onClick: onOpenCourses },
-            { key: 'classroom', page: 'classroom', icon: <Video size={18} />, label: 'Live Classes', onClick: onOpenClassroom },
-            { key: 'doubts', page: 'doubts', icon: <Bot size={18} />, label: 'AI Tutor', onClick: onOpenDoubts },
-        ]),
-        ...(isTeacher ? [{ key: 'parents', page: 'parents', icon: <Users size={18} />, label: 'Parents', onClick: onOpenParents }] : []),
+    const defaultSections = [
+        {
+            label: 'Workspace',
+            items: [
+                { key: 'dashboard', page: 'dashboard', icon: <Home size={18} />, label: 'Dashboard', onClick: onGoHome },
+                { key: 'courses', page: 'courses', icon: <BookOpen size={18} />, label: 'My Courses', onClick: onOpenCourses },
+                { key: 'classroom', page: 'classroom', icon: <Video size={18} />, label: 'Live Classes', onClick: onOpenClassroom },
+                { key: 'doubts', page: 'doubts', icon: <Bot size={18} />, label: 'AI Tutor', onClick: onOpenDoubts },
+            ],
+        },
     ];
 
-    const isItemActive = (item) => {
-        if (activeKey && item.key === activeKey && item.page === currentPage) {
-            return true;
-        }
-        return item.key === currentPage;
-    };
+    const sections = isStudent ? studentSections : defaultSections;
+
+    const tier = getPlanTier(userData);
+    const planName = getPlanName(userData);
+    const isUltimate = tier === 'ultimate';
+    const isPro = tier === 'pro';
+    const isStarter = tier === 'starter';
+    const avatarSrc =
+        userData?.profile_avatar ||
+        userData?.profile_image_url ||
+        userData?.profile_image ||
+        getDefaultPortrait(userData?.name);
 
     return (
-        <div className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
-            {/* Header with MentiQ Logo */}
+        <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`} aria-label="Primary navigation">
+            {/* NEXORA Brand Header */}
             <div className="sidebar-header">
-                <div className="logo-container">
-                    {!isCollapsed ? (
-                        <div className="logo-copy">
-                            <span className="logo-text">
-                                Menti<span className="logo-q">Q</span>
-                            </span>
-                            <span className="logo-subtext">Learn • Practice • Grow</span>
-                        </div>
-                    ) : (
-                        <span className="logo-text">
-                            M<span className="logo-q">Q</span>
-                        </span>
-                    )}
+                <div
+                    className="logo-container"
+                    onClick={onGoHome}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === 'Enter' && onGoHome?.()}
+                >
+                    <img
+                        src="/nexora-emblem.png"
+                        alt="NEXORA"
+                        className="sidebar-logo-img"
+                    />
+                    {!isCollapsed && <NexoraWordmark compact />}
                 </div>
-                <button className="collapse-toggle" onClick={toggleCollapse} title={isCollapsed ? 'Expand' : 'Collapse'}>
-                    {isCollapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+                <button
+                    type="button"
+                    className="collapse-toggle"
+                    onClick={toggleCollapse}
+                    aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                    title={isCollapsed ? 'Expand' : 'Collapse'}
+                >
+                    {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
                 </button>
             </div>
 
-            {/* Navigation Links */}
-            <div className="nav-links">
-                {navItems.map((item, index) => {
-                    if (item.divider) {
-                        return <div key={`divider-${index}`} className="nav-divider" />;
-                    }
-                    const isLocked = Boolean(item.feature && isStudent && !hasFeatureAccess(userData, item.feature));
-                    return (
-                        <div
-                            key={item.key}
-                            className={`nav-item ${isItemActive(item) ? 'active' : ''} ${item.premium ? 'premium' : ''} ${isLocked ? 'locked' : ''}`}
-                            onClick={() => {
-                                setActiveKey(item.key);
-                                item.onClick?.();
-                            }}
-                            onMouseEnter={() => isCollapsed && setShowTooltip(item.key)}
-                            onMouseLeave={() => setShowTooltip(null)}
-                            title={!isCollapsed ? (isLocked ? `${item.label} (Upgrade required)` : item.label) : ''}
-                        >
-                            <div className="nav-icon">{item.icon}</div>
-                            {!isCollapsed && <span className="nav-label">{item.label}</span>}
-                            {!isCollapsed && isLocked && (
-                                <span className="nav-lock-pill" title="Upgrade plan to unlock">
-                                    <Lock size={12} />
-                                </span>
-                            )}
-                            {isCollapsed && showTooltip === item.key && (
-                                <div className="tooltip">{item.label}</div>
-                            )}
-                        </div>
-                    );
-                })}
-            </div>
-
-            {/* Dynamic Plan Promo Box */}
-            {!isCollapsed && isStudent && (() => {
-                const tier = getPlanTier(userData);
-                const planName = getPlanName(userData);
-                const isUltimate = tier === 'ultimate';
-                const isPro = tier === 'pro';
-                const isStarter = tier === 'starter';
-                return (
-                    <div className="sidebar-promo-box">
-                        <div className="sidebar-promo-crown">
-                            <Crown size={18} />
-                        </div>
-                        <h4>
-                            {isUltimate ? (
-                                <span className="promo-gold">Ultimate Active</span>
-                            ) : isPro ? (
-                                <>Go <span className="promo-gold">Ultimate</span></>
-                            ) : isStarter ? (
-                                <>Upgrade to <span className="promo-gold">Pro Plan</span></>
-                            ) : (
-                                <>Upgrade to <span className="promo-gold">Pro Plan</span></>
-                            )}
-                        </h4>
-                        <p>
-                            {isUltimate
-                                ? 'All features & 24/7 Priority Support active'
-                                : isPro
-                                  ? `${planName} active • Upgrade for Priority Support`
-                                  : isStarter
-                                    ? `${planName} active • Unlock AI Tutor & Live Classes`
-                                    : 'Free Plan • Upgrade to unlock assignments & features!'}
-                        </p>
-                        <button
-                            type="button"
-                            className="sidebar-promo-cta"
-                            onClick={() => (onOpenPremium ? onOpenPremium() : (onOpenCatalog ? onOpenCatalog() : onOpenCourses?.()))}
-                        >
-                            <span>{isUltimate ? 'Manage Plan' : isPro ? 'Go Ultimate' : 'Go Premium'}</span>
-                            <ArrowRight size={14} />
-                        </button>
+            {/* Grouped Navigation */}
+            <nav className="nav-links">
+                {sections.map((section, sIdx) => (
+                    <div className="nav-section" key={section.label}>
+                        {!isCollapsed && (
+                            <span className="nav-section-label">{section.label}</span>
+                        )}
+                        {isCollapsed && sIdx > 0 && <div className="nav-divider" />}
+                        {section.items.map((item) => {
+                            const isActive = item.page === currentPage;
+                            const isLocked = Boolean(item.feature && isStudent && !hasFeatureAccess(userData, item.feature));
+                            return (
+                                <button
+                                    key={item.key}
+                                    type="button"
+                                    className={`nav-item ${isActive ? 'active' : ''} ${isLocked ? 'locked' : ''}`}
+                                    onClick={() => item.onClick?.()}
+                                    onMouseEnter={() => isCollapsed && setShowTooltip(item.key)}
+                                    onMouseLeave={() => setShowTooltip(null)}
+                                    title={!isCollapsed ? (isLocked ? `${item.label} (Upgrade required)` : item.label) : ''}
+                                >
+                                    <span className="nav-icon">{item.icon}</span>
+                                    {!isCollapsed && <span className="nav-label">{item.label}</span>}
+                                    {!isCollapsed && isLocked && (
+                                        <span className="nav-lock-pill" title="Upgrade plan to unlock">
+                                            <Lock size={12} />
+                                        </span>
+                                    )}
+                                    {isCollapsed && showTooltip === item.key && (
+                                        <span className="tooltip">{item.label}</span>
+                                    )}
+                                </button>
+                            );
+                        })}
                     </div>
-                );
-            })()}
-        </div>
+                ))}
+            </nav>
+
+            {/* Compact Plan Upgrade Card */}
+            {!isCollapsed && isStudent && (
+                <div className="sidebar-promo-box">
+                    <div className="sidebar-promo-row">
+                        <div className="sidebar-promo-crown">
+                            <Crown size={15} />
+                        </div>
+                        <div className="sidebar-promo-text">
+                            <h4>
+                                {isUltimate
+                                    ? 'Ultimate Active'
+                                    : isPro
+                                      ? 'Go Ultimate'
+                                      : isStarter
+                                        ? 'Upgrade to Pro'
+                                        : 'Upgrade to Pro'}
+                            </h4>
+                            <p>
+                                {isUltimate
+                                    ? 'All features unlocked'
+                                    : isPro
+                                      ? `${planName} • Priority 24/7`
+                                      : 'Unlock AI Tutor & Live'}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        className="sidebar-promo-cta"
+                        onClick={() => (onOpenPremium ? onOpenPremium() : (onOpenCatalog ? onOpenCatalog() : onOpenCourses?.()))}
+                    >
+                        <span>{isUltimate ? 'Manage Plan' : isPro ? 'Go Ultimate' : 'Go Premium'}</span>
+                        <ArrowRight size={13} />
+                    </button>
+                </div>
+            )}
+
+            {/* Compact Bottom Profile Footer (moved from Top Header) */}
+            {userData && (
+                <div className="sidebar-footer">
+                    <div
+                        className="user-profile"
+                        onClick={onOpenProfile}
+                        role="button"
+                        tabIndex={0}
+                        title="Open Settings"
+                        onKeyDown={(e) => e.key === 'Enter' && onOpenProfile?.()}
+                    >
+                        <img
+                            src={avatarSrc}
+                            alt={userData?.name || 'Profile'}
+                            className="user-avatar-img"
+                            onError={(e) => { e.currentTarget.src = getDefaultPortrait(userData?.name); }}
+                        />
+                        {!isCollapsed && (
+                            <div className="user-info">
+                                <span className="user-name">{userData?.name || 'Learner'}</span>
+                                <span className="user-role">{userData?.role || 'Student'}</span>
+                            </div>
+                        )}
+                        {!isCollapsed && onLogout && (
+                            <button
+                                type="button"
+                                className="sidebar-logout-btn"
+                                aria-label="Sign out"
+                                title="Sign out"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onLogout();
+                                }}
+                            >
+                                <LogOut size={15} />
+                            </button>
+                        )}
+                    </div>
+                </div>
+            )}
+        </aside>
     );
 }

@@ -6,8 +6,16 @@ import os
 from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.throttling import UserRateThrottle
+from apps.core.throttles import (
+    LiveClassChatWriteThrottle,
+    LiveClassJoinThrottle,
+    LiveClassWriteThrottle,
+    RecordingUploadThrottle,
+)
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -39,6 +47,7 @@ class LiveClassListCreateView(generics.ListCreateAPIView):
     POST /api/v1/live-classes/       - Create (teacher only)
     """
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, LiveClassWriteThrottle]
     pagination_class = StandardPagination
 
     def get_serializer_class(self):
@@ -67,10 +76,14 @@ class LiveClassListCreateView(generics.ListCreateAPIView):
                 Q(course__isnull=True)
                 | Q(course__enrollments__student=user, course__enrollments__is_active=True)
             ).distinct()
-        elif user.role != 'admin':
+        else:
             return LiveClass.objects.none()
 
-        status_filter = self.request.query_params.get('status')
+        class _LiveClassListQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            status = serializers.ChoiceField(choices=LiveClass.StatusChoices.values, required=False, allow_blank=True)
+
+        params = validate_strict_query(self.request, _LiveClassListQuerySerializer)
+        status_filter = params.get('status')
         if status_filter:
             queryset = queryset.filter(status=status_filter)
 
@@ -147,7 +160,7 @@ class LiveClassDetailView(generics.RetrieveUpdateDestroyAPIView):
                 if denied is not None:
                     return denied
 
-        if instance.teacher != user and getattr(user, 'role', None) != 'admin':
+        if instance.teacher != user:
             if instance.course and not Enrollment.objects.filter(
                 student=user, course=instance.course, is_active=True
             ).exists():
@@ -159,7 +172,7 @@ class LiveClassDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def update(self, request, *args, **kwargs):
         instance = self.get_object()
-        if instance.teacher != request.user and getattr(request.user, 'role', None) != 'admin':
+        if instance.teacher != request.user:
             return Response(
                 {'success': False, 'error': {'message': 'Only the host teacher can update this live class.'}},
                 status=status.HTTP_403_FORBIDDEN,
@@ -168,7 +181,7 @@ class LiveClassDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
-        if instance.teacher != request.user and getattr(request.user, 'role', None) != 'admin':
+        if instance.teacher != request.user:
             return Response(
                 {'success': False, 'error': {'message': 'Only the host teacher can delete this live class.'}},
                 status=status.HTTP_403_FORBIDDEN,
@@ -262,6 +275,7 @@ class EndLiveClassView(APIView):
 class JoinLiveClassView(APIView):
     """POST /api/v1/live-classes/<id>/join/ - Student joins the class."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, LiveClassJoinThrottle]
 
     def post(self, request, id):
         try:
@@ -269,7 +283,7 @@ class JoinLiveClassView(APIView):
         except LiveClass.DoesNotExist:
             return Response({'success': False, 'error': {'message': 'Class not live.'}}, status=404)
 
-        if live_class.teacher != request.user and getattr(request.user, 'role', None) != 'admin':
+        if live_class.teacher != request.user:
             from apps.payments.entitlements import require_feature_response
             denied = require_feature_response(request.user, 'live_classes_access')
             if denied is not None:
@@ -329,15 +343,45 @@ class LeaveLiveClassView(APIView):
         return Response({'success': True, 'message': 'Left live class.'})
 
 
+def _can_access_live_class(user, live_class) -> bool:
+    """Only the owning teacher or an enrolled student (or any student if no course is attached) may access."""
+    if live_class.teacher_id == user.id:
+        return True
+    if getattr(user, 'role', None) == 'student':
+        if not live_class.course_id:
+            return True
+        return Enrollment.objects.filter(
+            student=user, course_id=live_class.course_id, is_active=True
+        ).exists()
+    return False
+
+
 class LiveClassParticipantsView(generics.ListAPIView):
     """GET /api/v1/live-classes/<id>/participants/"""
     serializer_class = LiveClassParticipantSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        try:
+            live_class = LiveClass.objects.select_related('course').get(id=self.kwargs['id'])
+        except LiveClass.DoesNotExist:
+            return LiveClassParticipant.objects.none()
+        if not _can_access_live_class(self.request.user, live_class):
+            return LiveClassParticipant.objects.none()
         return LiveClassParticipant.objects.filter(
-            live_class_id=self.kwargs['id']
+            live_class_id=live_class.id
         ).select_related('user')
+
+    def list(self, request, *args, **kwargs):
+        try:
+            live_class = LiveClass.objects.select_related('course').get(id=self.kwargs['id'])
+        except LiveClass.DoesNotExist:
+            return Response({'success': False, 'error': {'code': 'NOT_FOUND', 'message': 'Live class not found.'}}, status=404)
+        if not _can_access_live_class(request.user, live_class):
+            return Response({'success': False, 'error': {'code': 'FORBIDDEN', 'message': 'You do not have access to this live class.'}}, status=403)
+        queryset = LiveClassParticipant.objects.filter(live_class_id=live_class.id).select_related('user')
+        serializer = self.get_serializer(queryset, many=True)
+        return Response({'success': True, 'data': serializer.data})
 
 
 class LiveClassChatView(APIView):
@@ -346,8 +390,15 @@ class LiveClassChatView(APIView):
     POST /api/v1/live-classes/<id>/chat/ - Send a message
     """
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, LiveClassChatWriteThrottle]
 
     def get(self, request, id):
+        try:
+            live_class = LiveClass.objects.select_related('course').get(id=id)
+        except LiveClass.DoesNotExist:
+            return Response({'success': False, 'error': {'code': 'NOT_FOUND', 'message': 'Live class not found.'}}, status=404)
+        if not _can_access_live_class(request.user, live_class):
+            return Response({'success': False, 'error': {'code': 'FORBIDDEN', 'message': 'You do not have access to this live class chat.'}}, status=403)
         messages = LiveClassChat.objects.filter(
             live_class_id=id
         ).select_related('user').order_by('timestamp')[:200]
@@ -355,12 +406,21 @@ class LiveClassChatView(APIView):
         return Response({'success': True, 'data': serializer.data})
 
     def post(self, request, id):
-        message_text = request.data.get('message', '').strip()
-        if not message_text:
-            return Response(
-                {'success': False, 'error': {'message': 'Message cannot be empty.'}},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        try:
+            live_class = LiveClass.objects.select_related('course').get(id=id)
+        except LiveClass.DoesNotExist:
+            return Response({'success': False, 'error': {'code': 'NOT_FOUND', 'message': 'Live class not found.'}}, status=404)
+        if not _can_access_live_class(request.user, live_class):
+            return Response({'success': False, 'error': {'code': 'FORBIDDEN', 'message': 'You do not have access to this live class chat.'}}, status=403)
+        from rest_framework import serializers as drf_serializers
+        from apps.core.validators import StrictFieldsMixin
+
+        class _ChatMessageSerializer(StrictFieldsMixin, drf_serializers.Serializer):
+            message = drf_serializers.CharField(required=True, min_length=1, max_length=1000)
+
+        in_ser = _ChatMessageSerializer(data=request.data)
+        in_ser.is_valid(raise_exception=True)
+        message_text = in_ser.validated_data['message'].strip()
         msg = LiveClassChat.objects.create(
             live_class_id=id,
             user=request.user,
@@ -385,9 +445,8 @@ class LiveClassAttendanceView(APIView):
         except LiveClass.DoesNotExist:
             return Response({'success': False, 'error': {'message': 'Not found.'}}, status=404)
 
-        # Check if user is teacher of this class or student enrolled in the course
-        if request.user.role == 'teacher' and live_class.teacher != request.user:
-             return Response({'success': False, 'error': {'message': 'Forbidden.'}}, status=403)
+        if not _can_access_live_class(request.user, live_class):
+            return Response({'success': False, 'error': {'code': 'FORBIDDEN', 'message': 'Forbidden.'}}, status=403)
 
         # Get existing attendance
         attendance_records = Attendance.objects.filter(live_class=live_class).select_related('student')
@@ -432,15 +491,48 @@ class LiveClassAttendanceView(APIView):
         except LiveClass.DoesNotExist:
             return Response({'success': False, 'error': {'message': 'Not found.'}}, status=404)
 
-        attendance_data = request.data.get('attendance', []) # List of {student_id: int, is_present: bool}
+        from rest_framework import serializers as drf_serializers
+        from apps.core.validators import StrictFieldsMixin
+
+        class _AttendanceItemSerializer(StrictFieldsMixin, drf_serializers.Serializer):
+            student_id = drf_serializers.UUIDField(required=True)
+            is_present = drf_serializers.BooleanField(required=False, default=False)
+
+        class _AttendanceBulkSerializer(StrictFieldsMixin, drf_serializers.Serializer):
+            attendance = _AttendanceItemSerializer(many=True, min_length=1, max_length=500)
+
+        in_ser = _AttendanceBulkSerializer(data=request.data)
+        in_ser.is_valid(raise_exception=True)
+        attendance_data = in_ser.validated_data['attendance']
         
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        allowed_student_ids = None
+        if live_class.course_id:
+            allowed_student_ids = set(
+                str(sid) for sid in Enrollment.objects.filter(
+                    course_id=live_class.course_id, is_active=True
+                ).values_list('student_id', flat=True)
+            )
+
         results = []
         for item in attendance_data:
             student_id = item.get('student_id')
             is_present = item.get('is_present', False)
-            
-            if not student_id: continue
-            
+
+            if not student_id:
+                continue
+            if allowed_student_ids is not None and str(student_id) not in allowed_student_ids:
+                return Response(
+                    {'success': False, 'error': {'code': 'FORBIDDEN', 'message': 'Attendance can only be marked for students enrolled in this course.'}},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            if not User.objects.filter(id=student_id, role='student').exists():
+                return Response(
+                    {'success': False, 'error': {'code': 'BAD_REQUEST', 'message': 'Attendance records can only target students.'}},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
             record, created = Attendance.objects.update_or_create(
                 live_class=live_class,
                 student_id=student_id,
@@ -458,6 +550,7 @@ class LiveClassAttendanceView(APIView):
 class UploadRecordingView(APIView):
     """POST /api/v1/live-classes/<id>/upload-recording/ - Teacher uploads a recording."""
     permission_classes = [IsAuthenticated, IsTeacher]
+    throttle_classes = [UserRateThrottle, RecordingUploadThrottle]
 
     def post(self, request, id):
         try:
@@ -469,28 +562,44 @@ class UploadRecordingView(APIView):
         if not recording_file:
             return Response({'success': False, 'error': {'message': 'No recording file provided.'}}, status=400)
 
-        allowed_exts = {'.webm', '.mp4', '.mkv', '.mov', '.avi'}
-        ext = os.path.splitext(recording_file.name or '')[1].lower()
-        if ext not in allowed_exts:
-            return Response(
-                {'success': False, 'error': {'message': 'Unsupported video format.'}},
-                status=status.HTTP_400_BAD_REQUEST,
+        from rest_framework import serializers as drf_serializers
+        from django.core.files.storage import default_storage
+        from apps.core.validators import (
+            ALLOWED_RECORDING_EXTENSIONS,
+            MAX_VIDEO_BYTES,
+            build_signed_file_url,
+            generate_random_filename,
+            validate_uploaded_file,
+        )
+
+        max_bytes = min(MAX_VIDEO_BYTES, getattr(settings, 'MAX_UPLOAD_SIZE', MAX_VIDEO_BYTES))
+        try:
+            validate_uploaded_file(
+                recording_file,
+                ALLOWED_RECORDING_EXTENSIONS,
+                max_bytes,
+                kind='video',
+                label='recording',
             )
-        if getattr(recording_file, 'size', 0) > getattr(settings, 'MAX_UPLOAD_SIZE', 104857600):
+        except drf_serializers.ValidationError as exc:
+            detail = exc.detail[0] if isinstance(exc.detail, list) else str(exc.detail)
             return Response(
-                {'success': False, 'error': {'message': 'Recording file exceeds maximum upload size.'}},
+                {'success': False, 'error': {'code': 'BAD_REQUEST', 'message': str(detail)}},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        from django.core.files.storage import default_storage
-        file_path = f"recordings/{live_class.channel_name}/{recording_file.name}"
+        random_name = generate_random_filename(recording_file.name, fallback_ext='.mp4')
+        file_path = f"recordings/{live_class.channel_name}/{random_name}"
         saved_path = default_storage.save(file_path, recording_file)
 
-        # Get URL depending on storage backend (Cloudinary or local)
-        try:
-            file_url = default_storage.url(saved_path)
-        except Exception:
-            file_url = f"/media/{saved_path}"
+        # Serve local files via short-lived expiring signed URL; use remote storage URL for Cloudinary
+        if getattr(settings, 'USE_CLOUDINARY', False):
+            try:
+                file_url = default_storage.url(saved_path)
+            except Exception:
+                file_url = build_signed_file_url(saved_path)
+        else:
+            file_url = build_signed_file_url(saved_path)
 
         live_class.recording_url = file_url
         live_class.save(update_fields=['recording_url'])

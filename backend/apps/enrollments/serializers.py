@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 from .models import Enrollment
 
 
@@ -12,6 +13,6 @@ class EnrollmentSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'student', 'enrolled_at']
 
 
-class EnrollSerializer(serializers.Serializer):
+class EnrollSerializer(StrictFieldsMixin, serializers.Serializer):
     """Enroll a student in a course."""
     course_id = serializers.UUIDField()

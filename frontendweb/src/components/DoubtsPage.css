@@ -4,7 +4,7 @@
     margin: 0;
     padding: 0;
     min-height: 100vh;
-    color: #f8fafc;
+    color: #f7f6f2;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -41,10 +41,10 @@
     width: 100%;
     border-radius: 0;
     padding: 2.5rem 3rem;
-    background-color: #060a1e;
+    background-color: #041519;
     background-image:
-        linear-gradient(90deg, rgba(6, 10, 30, 0.45) 0%, rgba(6, 10, 30, 0.12) 48%, rgba(6, 10, 30, 0.05) 100%),
-        url("/ai-tutor-bg.jpg");
+        linear-gradient(96deg, rgba(4, 21, 25, 0.86) 0%, rgba(4, 21, 25, 0.54) 48%, rgba(4, 21, 25, 0.42) 100%),
+        url("/auth-aurora-bg.jpg");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -77,7 +77,7 @@
 .ait-subtitle {
     margin: 0;
     font-size: 0.96rem;
-    color: #94a3b8;
+    color: #9db3b5;
 }
 
 .ait-prompts-stack {
@@ -89,11 +89,11 @@
 .ait-prompt-pill {
     width: 100%;
     text-align: left;
-    border: 1px solid rgba(129, 140, 248, 0.18);
+    border: 1px solid rgba(16, 232, 198, 0.18);
     border-radius: 14px;
     padding: 0.95rem 1.15rem;
     background: rgba(15, 22, 52, 0.78);
-    color: #e2e8f0;
+    color: #f7f6f2;
     font-size: 0.92rem;
     font-weight: 500;
     display: flex;
@@ -106,8 +106,8 @@
 
 .ait-prompt-pill:hover:not(:disabled) {
     transform: translateX(4px);
-    border-color: rgba(129, 140, 248, 0.48);
-    background: rgba(30, 41, 92, 0.72);
+    border-color: rgba(16, 232, 198, 0.48);
+    background: rgba(8, 28, 33, 0.72);
     color: #ffffff;
 }
 
@@ -115,9 +115,9 @@
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: rgba(99, 102, 241, 0.18);
-    border: 1px solid rgba(129, 140, 248, 0.28);
-    color: #a5b4fc;
+    background: rgba(16, 232, 198, 0.18);
+    border: 1px solid rgba(16, 232, 198, 0.28);
+    color: #7ef3de;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -130,7 +130,7 @@
     border-radius: 999px;
     padding: 0.42rem 0.9rem;
     background: rgba(255, 255, 255, 0.04);
-    color: #94a3b8;
+    color: #9db3b5;
     font-size: 0.76rem;
     font-weight: 600;
     display: inline-flex;
@@ -140,8 +140,8 @@
 }
 
 .ait-mentors-link:hover {
-    color: #e2e8f0;
-    border-color: rgba(129, 140, 248, 0.4);
+    color: #f7f6f2;
+    border-color: rgba(16, 232, 198, 0.4);
 }
 
 /* Right Column */
@@ -187,7 +187,7 @@
     background: rgba(8, 13, 36, 0.82);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(129, 140, 248, 0.25);
+    border: 1px solid rgba(16, 232, 198, 0.25);
     border-radius: 18px;
     display: flex;
     flex-direction: column;
@@ -221,7 +221,7 @@
 .ait-clear-btn {
     border: none;
     background: rgba(255, 255, 255, 0.06);
-    color: #94a3b8;
+    color: #9db3b5;
     border-radius: 8px;
     padding: 0.28rem 0.6rem;
     font-size: 0.72rem;
@@ -258,15 +258,14 @@
 }
 
 .ait-msg.me .ait-msg-bubble {
-    background: linear-gradient(135deg, #5b5ef7, #8b5cf6);
-    color: #ffffff;
+    background: linear-gradient(95deg, #ff6b4a 0%, #f6b73c 100%); color: #06161a;
     border-bottom-right-radius: 4px;
 }
 
 .ait-msg.ai .ait-msg-bubble {
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.09);
-    color: #e2e8f0;
+    color: #f7f6f2;
     border-bottom-left-radius: 4px;
 }
 
@@ -280,7 +279,7 @@
     width: 6px;
     height: 6px;
     border-radius: 999px;
-    background: #a5b4fc;
+    background: #7ef3de;
     animation: ait-bounce 1.2s infinite ease-in-out;
 }
 
@@ -297,7 +296,7 @@
     background: rgba(11, 17, 44, 0.72);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(99, 102, 241, 0.25);
+    border: 1px solid rgba(16, 232, 198, 0.25);
     border-radius: 18px;
     padding: 1rem 1.2rem 1.1rem;
     box-shadow: 0 12px 32px rgba(4, 8, 28, 0.45);
@@ -306,7 +305,7 @@
 .ait-ask-label {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #f8fafc;
+    color: #f7f6f2;
     margin-bottom: 0.6rem;
 }
 
@@ -328,18 +327,18 @@
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(7, 11, 28, 0.85);
-    color: #f8fafc;
+    color: #f7f6f2;
     padding: 0 0.95rem;
     font-size: 0.86rem;
     outline: none;
 }
 
 .ait-ask-input::placeholder {
-    color: #64748b;
+    color: #9db3b5;
 }
 
 .ait-ask-input:focus {
-    border-color: rgba(129, 140, 248, 0.55);
+    border-color: rgba(16, 232, 198, 0.55);
 }
 
 .ait-send-circle {
@@ -347,13 +346,13 @@
     height: 44px;
     border-radius: 999px;
     border: none;
-    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    background: linear-gradient(135deg, #10e8c6, #10e8c6);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.45);
+    box-shadow: 0 8px 20px rgba(16, 232, 198, 0.45);
     flex-shrink: 0;
 }
 
@@ -381,11 +380,11 @@
 .booking-modal {
     width: 100%;
     max-width: 520px;
-    background: #0f172a;
+    background: #061d22;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 18px;
     padding: 1.25rem;
-    color: #f8fafc;
+    color: #f7f6f2;
 }
 
 .chat-modal-header,
@@ -406,13 +405,13 @@
 .booking-modal-header p {
     margin: 0.2rem 0 0;
     font-size: 0.78rem;
-    color: #94a3b8;
+    color: #9db3b5;
 }
 
 .close-modal-btn {
     border: none;
     background: rgba(255, 255, 255, 0.08);
-    color: #cbd5e1;
+    color: #f7f6f2;
     width: 32px;
     height: 32px;
     border-radius: 999px;
@@ -448,7 +447,7 @@
 
 .ait-mentor-sub {
     font-size: 0.74rem;
-    color: #94a3b8;
+    color: #9db3b5;
 }
 
 .ait-mentor-btns {
@@ -459,7 +458,7 @@
 .ait-m-btn {
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: transparent;
-    color: #e2e8f0;
+    color: #f7f6f2;
     border-radius: 999px;
     padding: 0.36rem 0.78rem;
     font-size: 0.74rem;
@@ -469,8 +468,7 @@
 
 .ait-m-btn.primary {
     border: none;
-    background: linear-gradient(90deg, #5b5ef7, #8b5cf6);
-    color: #ffffff;
+    background: linear-gradient(95deg, #ff6b4a 0%, #f6b73c 100%); color: #06161a;
 }
 
 .chat-history {
@@ -491,7 +489,7 @@
 
 .chat-bubble.me {
     align-self: flex-end;
-    background: #6366f1;
+    background: #10e8c6;
 }
 
 .chat-bubble.mentor {
@@ -525,8 +523,7 @@
     border: none;
     border-radius: 10px;
     padding: 0.6rem 1.1rem;
-    background: linear-gradient(90deg, #5b5ef7, #8b5cf6);
-    color: #ffffff;
+    background: linear-gradient(95deg, #ff6b4a 0%, #f6b73c 100%); color: #06161a;
     font-weight: 700;
     cursor: pointer;
 }
@@ -566,8 +563,8 @@
 
 .date-tile.selected,
 .time-tile.selected {
-    background: #6366f1;
-    border-color: #818cf8;
+    background: #10e8c6;
+    border-color: #7ef3de;
 }
 
 @media (max-width: 980px) {

@@ -249,8 +249,8 @@ class SendCampaignViewTests(TestCase):
         self.admin_user = User.objects.create_user(
             email='admin@mentiq.com',
             password='password123',
-            name='Admin User',
-            role='admin',
+            name='Staff User',
+            role='teacher',
             is_staff=True,
             is_superuser=True,
         )

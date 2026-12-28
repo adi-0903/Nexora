@@ -142,7 +142,6 @@ describe('authStore - getCurrentUser', () => {
         profileAvatar: 'avatar1',
         teacherId: '',
         studentId: 'STU123',
-        parentId: '',
         gradeLevel: 'Grade 10',
       });
 

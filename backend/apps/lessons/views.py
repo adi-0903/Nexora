@@ -3,7 +3,7 @@ Lesson views - CRUD, reorder, and course-scoped listing.
 """
 import logging
 from django.db.models import Q
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 
 from apps.core.pagination import StandardPagination
 from apps.core.permissions import IsTeacher, IsTeacherOrReadOnly
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 
 from .models import Lesson
 from .serializers import (
@@ -48,10 +49,14 @@ class CourseLessonsView(generics.ListCreateAPIView):
             ).distinct()
         elif user.role == 'teacher':
             queryset = queryset.filter(Q(course__teacher=user) | Q(course__is_published=True))
-        elif user.role != 'admin':
+        else:
             return Lesson.objects.none()
 
-        course_id = self.request.query_params.get('course')
+        class _LessonsQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            course = serializers.UUIDField(required=False)
+
+        params = validate_strict_query(self.request, _LessonsQuerySerializer)
+        course_id = params.get('course')
         if course_id:
             queryset = queryset.filter(course_id=course_id)
         return queryset.order_by('sequence_number')
@@ -118,7 +123,7 @@ class LessonDetailView(generics.RetrieveUpdateDestroyAPIView):
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         user = request.user
-        is_privileged = instance.course.teacher == user or getattr(user, 'role', None) == 'admin'
+        is_privileged = instance.course.teacher == user
         if not is_privileged:
             if not instance.course.is_published or instance.course.is_deleted:
                 return Response(
@@ -138,8 +143,8 @@ class LessonDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def update(self, request, *args, **kwargs):
         instance = self.get_object()
-        # Allow if user is the course teacher OR an admin
-        if instance.course.teacher != request.user and request.user.role != 'admin':
+        # Allow only the course teacher
+        if instance.course.teacher != request.user:
             return Response(
                 {'success': False, 'error': {'message': 'You do not have permission to update this lesson.'}},
                 status=status.HTTP_403_FORBIDDEN,
@@ -156,8 +161,8 @@ class LessonDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
-        # Allow if user is the course teacher OR an admin
-        if instance.course.teacher != request.user and request.user.role != 'admin':
+        # Allow only the course teacher
+        if instance.course.teacher != request.user:
             return Response(
                 {'success': False, 'error': {'message': 'You do not have permission to delete this lesson.'}},
                 status=status.HTTP_403_FORBIDDEN,
@@ -174,14 +179,21 @@ class ReorderLessonsView(APIView):
     permission_classes = [IsAuthenticated, IsTeacher]
 
     def post(self, request):
-        course_id = request.data.get('course_id')
-        order = request.data.get('order', [])
+        from rest_framework import serializers as drf_serializers
+        from apps.core.validators import StrictFieldsMixin
 
-        if not course_id or not order:
-            return Response(
-                {'success': False, 'error': {'message': 'course_id and order are required.'}},
-                status=status.HTTP_400_BAD_REQUEST,
+        class _LessonReorderSerializer(StrictFieldsMixin, drf_serializers.Serializer):
+            course_id = drf_serializers.UUIDField(required=True)
+            order = drf_serializers.ListField(
+                child=drf_serializers.UUIDField(),
+                min_length=1,
+                max_length=500,
             )
+
+        in_ser = _LessonReorderSerializer(data=request.data)
+        in_ser.is_valid(raise_exception=True)
+        course_id = in_ser.validated_data['course_id']
+        order = [str(x) for x in in_ser.validated_data['order']]
 
         from apps.courses.models import Course
         try:

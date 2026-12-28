@@ -298,7 +298,7 @@ export function MyCoursesPage({ onSelectCourse, userRole, onBrowseCourses, onOpe
                 <UpgradeLockCard
                     compact
                     title={`${planName} Course Limit Reached (${normalizedCourses.length} / ${maxFreeCourses > 0 ? maxFreeCourses : 5} Courses)`}
-                    description={`Your ${planName} allows up to ${maxFreeCourses > 0 ? maxFreeCourses : 5} courses. Upgrade to MentiQ Pro or Ultimate for unlimited courses.`}
+                    description={`Your ${planName} allows up to ${maxFreeCourses > 0 ? maxFreeCourses : 5} courses. Upgrade to NEXORA Pro or Ultimate for unlimited courses.`}
                     requiredPlan="Pro or Ultimate"
                     ctaLabel="Upgrade Plan"
                     onUpgrade={onUpgrade}
@@ -351,7 +351,7 @@ export function MyCoursesPage({ onSelectCourse, userRole, onBrowseCourses, onOpe
 
                 <div
                     className="mc-keep-going-card"
-                    style={{ backgroundImage: 'url("/courses-keep-going.jpg")' }}
+                    style={{ backgroundImage: 'linear-gradient(135deg, rgba(4, 21, 25, 0.9) 0%, rgba(246, 183, 60, 0.2) 100%), url("/auth-aurora-bg.jpg")', backgroundPosition: 'right center', backgroundSize: 'cover' }}
                 >
                     <div className="mc-keep-going-overlay" />
                     <div className="mc-keep-going-content">
@@ -450,7 +450,7 @@ export function MyCoursesPage({ onSelectCourse, userRole, onBrowseCourses, onOpe
             {isLoading ? (
                 <div className="course-loading">
                     <div className="loader-ring"></div>
-                    <p style={{ color: '#94a3b8' }}>Loading your courses...</p>
+                    <p style={{ color: '#9db3b5' }}>Loading your courses...</p>
                 </div>
             ) : (
                 <div className={`mc-grid ${viewMode === 'list' ? 'list-mode' : ''}`}>
@@ -638,7 +638,7 @@ export function MyCoursesPage({ onSelectCourse, userRole, onBrowseCourses, onOpe
                     {!isTeacher && (
                         <div
                             className="mc-explore-card"
-                            style={{ backgroundImage: 'url("/courses-explore-more.jpg")' }}
+                            style={{ backgroundImage: 'linear-gradient(135deg, rgba(4, 21, 25, 0.9) 0%, rgba(16, 232, 198, 0.18) 100%), url("/auth-aurora-bg.jpg")', backgroundPosition: 'center bottom', backgroundSize: 'cover' }}
                         >
                             <div className="mc-explore-overlay" />
                             <div className="mc-explore-content">

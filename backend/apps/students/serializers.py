@@ -4,6 +4,7 @@ Handles student dashboard, enrolled courses, progress, and student-facing data.
 """
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 
 from apps.courses.models import Course
 from apps.enrollments.models import Enrollment
@@ -162,18 +163,31 @@ class StudentQuizResultSerializer(serializers.ModelSerializer):
         return 0
 
 
-class StudentSessionBookingSerializer(serializers.ModelSerializer):
+class StudentSessionBookingSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     """Serializer for students to book a session."""
+    topic = serializers.CharField(min_length=2, max_length=200)
+
+    def validate_teacher(self, value):
+        if getattr(value, 'role', None) != 'teacher':
+            raise serializers.ValidationError('You can only book sessions with a teacher.')
+        return value
+
     class Meta:
         model = SessionBooking
         fields = ['id', 'teacher', 'date', 'time', 'topic', 'status', 'created_at']
         read_only_fields = ['id', 'status', 'created_at']
 
 
-class MentorMessageSerializer(serializers.ModelSerializer):
+class MentorMessageSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     """Messages between students and mentors."""
+    message = serializers.CharField(min_length=1, max_length=2000)
     sender_name = serializers.CharField(source='sender.name', read_only=True)
     receiver_name = serializers.CharField(source='receiver.name', read_only=True)
+
+    def validate_receiver(self, value):
+        if getattr(value, 'role', None) != 'teacher':
+            raise serializers.ValidationError('Messages can only be sent to a teacher.')
+        return value
 
     class Meta:
         model = MentorMessage

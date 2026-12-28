@@ -1,7 +1,18 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.throttling import UserRateThrottle
 from rest_framework import status
+from apps.core.throttles import (
+    AIAskBurstThrottle,
+    AIAskSustainedThrottle,
+    AIGenerateBurstThrottle,
+    AIGenerateSustainedThrottle,
+    AIInteractionThrottle,
+    AIPlanBurstThrottle,
+    AIPlanSustainedThrottle,
+    FileUploadThrottle,
+)
 from django.db import connection
 from django.db.utils import DatabaseError
 from django.utils import timezone
@@ -9,10 +20,16 @@ from datetime import timedelta
 from .services import QbitService
 from .models import FlashcardSession, InteractionEvent, CognitiveState, CognitiveStateHistory
 from .serializers import (
+    AIAskSerializer,
+    AIGenerateFlashcardsSerializer,
+    AIGeneratePlanSerializer,
+    AIGenerateQuizSerializer,
     BatchInteractionSerializer,
+    CognitiveHistoryQuerySerializer,
     CognitiveStateSerializer,
     CognitiveHistorySerializer,
 )
+from apps.core.validators import validate_strict_query
 from .emotion_detector import EmotionDetector
 from apps.lessons.models import Lesson
 from apps.enrollments.models import Enrollment
@@ -30,6 +47,7 @@ def _table_exists(table_name):
 
 class AskQbitView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, AIAskBurstThrottle, AIAskSustainedThrottle, FileUploadThrottle]
 
     def post(self, request):
         """
@@ -40,13 +58,12 @@ class AskQbitView(APIView):
         Payload: { "query": "string", "lesson_id": "uuid" (optional), "scope": "lesson" | "global" }
         Files: "image" (optional)
         """
-        query = request.data.get("query")
-        lesson_id = request.data.get("lesson_id")
-        scope = request.data.get("scope", "global")
-        image_file = request.FILES.get("image")
-
-        if not query and not image_file:
-            return Response({"error": "Query or Image is required"}, status=status.HTTP_400_BAD_REQUEST)
+        input_ser = AIAskSerializer(data=request.data)
+        input_ser.is_valid(raise_exception=True)
+        query = input_ser.validated_data.get("query", "").strip()
+        lesson_id = str(input_ser.validated_data["lesson_id"]) if input_ser.validated_data.get("lesson_id") else None
+        scope = input_ser.validated_data.get("scope", "global")
+        image_file = input_ser.validated_data.get("image")
 
         from apps.payments.entitlements import require_feature_response
         denied = require_feature_response(request.user, 'ai_tutor_access')
@@ -135,13 +152,16 @@ class AskQbitView(APIView):
 
 class GenerateQuizView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, AIGenerateBurstThrottle, AIGenerateSustainedThrottle]
 
     def post(self, request):
         """
         Generate a quiz for a specific lesson or topic.
         """
-        lesson_id = request.data.get("lesson_id")
-        topic = request.data.get("topic")
+        input_ser = AIGenerateQuizSerializer(data=request.data)
+        input_ser.is_valid(raise_exception=True)
+        lesson_id = str(input_ser.validated_data["lesson_id"]) if input_ser.validated_data.get("lesson_id") else None
+        topic = input_ser.validated_data.get("topic", "").strip()
 
         from apps.payments.entitlements import require_feature_response
         denied = require_feature_response(request.user, 'ai_tutor_access')
@@ -195,6 +215,7 @@ class GenerateQuizView(APIView):
 
 class GenerateFlashcardsView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, AIGenerateBurstThrottle, AIGenerateSustainedThrottle]
 
     def post(self, request):
         from apps.payments.entitlements import require_feature_response
@@ -202,9 +223,9 @@ class GenerateFlashcardsView(APIView):
         if denied is not None:
             return denied
 
-        topic = request.data.get("topic")
-        if not topic:
-             return Response({"error": "Topic is required"}, status=status.HTTP_400_BAD_REQUEST)
+        input_ser = AIGenerateFlashcardsSerializer(data=request.data)
+        input_ser.is_valid(raise_exception=True)
+        topic = input_ser.validated_data["topic"].strip()
 
         service = QbitService()
         cards_json = service.generate_flashcards(topic)
@@ -228,6 +249,7 @@ class GenerateFlashcardsView(APIView):
 
 class GenerateStudyPlanView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, AIPlanBurstThrottle, AIPlanSustainedThrottle]
 
     def post(self, request):
         from apps.payments.entitlements import require_feature_response
@@ -235,9 +257,11 @@ class GenerateStudyPlanView(APIView):
         if denied is not None:
             return denied
 
-        exam_date = request.data.get("exam_date")
-        hours = request.data.get("hours_per_day", 2)
-        subject = request.data.get("subject", "")
+        input_ser = AIGeneratePlanSerializer(data=request.data)
+        input_ser.is_valid(raise_exception=True)
+        exam_date = str(input_ser.validated_data["exam_date"])
+        hours = input_ser.validated_data.get("hours_per_day", 2)
+        subject = input_ser.validated_data.get("subject", "").strip()
         
         # Use subject if provided, otherwise fall back to enrolled courses
         if subject:
@@ -281,6 +305,7 @@ class RecordInteractionView(APIView):
     }
     """
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, AIInteractionThrottle]
 
     def post(self, request):
         user = request.user
@@ -442,8 +467,8 @@ class CognitiveHistoryView(APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        days = int(request.query_params.get('days', 20))
-        days = min(days, 90)  # Cap at 90 days
+        q = validate_strict_query(request, CognitiveHistoryQuerySerializer)
+        days = min(q['days'], 90)  # Cap at 90 days
         cutoff = timezone.now().date() - timedelta(days=days)
 
         history = CognitiveStateHistory.objects.filter(

@@ -6,12 +6,13 @@ tracking download state, and syncing offline progress.
 import logging
 
 from django.utils import timezone
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.pagination import StandardPagination
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 from apps.enrollments.models import Enrollment
 
 from .models import MicroLesson, OfflineDownload
@@ -53,7 +54,11 @@ class AvailableMicroLessonsView(generics.ListAPIView):
             lesson__course__is_published=True,
             lesson__course__is_deleted=False,
         )
-        course_id = self.request.query_params.get('course_id')
+        class _MicroLessonQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            course_id = serializers.UUIDField(required=False)
+
+        params = validate_strict_query(self.request, _MicroLessonQuerySerializer)
+        course_id = params.get('course_id')
         if course_id:
             qs = qs.filter(lesson__course_id=course_id)
         return qs

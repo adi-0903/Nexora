@@ -1,7 +1,8 @@
 """
 Email Sending Utilities - Gmail SMTP + HTML Templates
-Handles all outbound email for MentiQ platform.
+Handles all outbound email for NEXORA platform.
 """
+import html
 import logging
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
@@ -12,14 +13,15 @@ logger = logging.getLogger(__name__)
 
 # ─── HTML Email Templates ─────────────────────────────────────────
 
-def _base_template(content_html: str, title: str = "MentiQ") -> str:
+def _base_template(content_html: str, title: str = "NEXORA") -> str:
     """Wraps content in a beautiful, branded HTML email shell."""
+    safe_title = html.escape(str(title))
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>{title}</title>
+  <title>{safe_title}</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     * {{ margin: 0; padding: 0; box-sizing: border-box; }}
@@ -72,7 +74,7 @@ def _base_template(content_html: str, title: str = "MentiQ") -> str:
     <tr><td align="center">
       <div class="wrapper">
         <div class="header">
-          <div class="logo">🧠 MentiQ</div>
+          <div class="logo">🧠 NEXORA</div>
           <div class="tagline">Your Intelligent E-Learning Platform</div>
         </div>
         <div class="divider"></div>
@@ -83,8 +85,8 @@ def _base_template(content_html: str, title: str = "MentiQ") -> str:
           <div class="social">
             <a href="#">Website</a> · <a href="#">Support</a> · <a href="#">Unsubscribe</a>
           </div>
-          <p>© 2026 MentiQ. All rights reserved.</p>
-          <p style="margin-top:6px;">You're receiving this because you have an account on MentiQ.</p>
+          <p>© 2026 NEXORA. All rights reserved.</p>
+          <p style="margin-top:6px;">You're receiving this because you have an account on NEXORA.</p>
         </div>
       </div>
     </td></tr>
@@ -94,10 +96,11 @@ def _base_template(content_html: str, title: str = "MentiQ") -> str:
 
 
 def welcome_email_html(name: str) -> str:
+    safe_name = html.escape(str(name))
     content = f"""
-    <p class="greeting">Welcome to MentiQ, {name}! 🎉</p>
+    <p class="greeting">Welcome to NEXORA, {safe_name}! 🎉</p>
     <p class="body-text">
-      We're thrilled to have you on board. MentiQ is your intelligent learning companion — 
+      We're thrilled to have you on board. NEXORA is your intelligent learning companion — 
       designed to help you grow, explore, and master new skills every day.
     </p>
     <div class="info-box">
@@ -111,10 +114,10 @@ def welcome_email_html(name: str) -> str:
     </p>
     <p class="body-text" style="color:#64748b; font-size:13px;">
       Happy learning! ✨<br/>
-      <strong style="color:#c4b5fd;">The MentiQ Team</strong>
+      <strong style="color:#c4b5fd;">The NEXORA Team</strong>
     </p>
     """
-    return _base_template(content, "Welcome to MentiQ!")
+    return _base_template(content, "Welcome to NEXORA!")
 
 
 def promotional_email_html(subject: str, body_html: str) -> str:
@@ -122,45 +125,57 @@ def promotional_email_html(subject: str, body_html: str) -> str:
 
 
 def contact_reply_html(name: str, original_subject: str, reply_text: str) -> str:
+    safe_name = html.escape(str(name))
+    safe_subject = html.escape(str(original_subject))
+    safe_reply = html.escape(str(reply_text)).replace('\n', '<br/>')
     content = f"""
-    <p class="greeting">Hi {name},</p>
+    <p class="greeting">Hi {safe_name},</p>
     <p class="body-text">
-      Thank you for reaching out to MentiQ Support. Here's our response to your inquiry:
+      Thank you for reaching out to NEXORA Support. Here's our response to your inquiry:
     </p>
     <div class="info-box">
-      <p><strong>Your query:</strong> {original_subject}</p>
-      <p style="margin-top:12px; color:#e2e8f0;">{reply_text}</p>
+      <p><strong>Your query:</strong> {safe_subject}</p>
+      <p style="margin-top:12px; color:#e2e8f0;">{safe_reply}</p>
     </div>
     <p class="body-text">
       If you have any follow-up questions, feel free to reply to this email or contact us again.
     </p>
     <p class="body-text" style="color:#64748b; font-size:13px;">
       Best regards,<br/>
-      <strong style="color:#c4b5fd;">MentiQ Support Team</strong>
+      <strong style="color:#c4b5fd;">NEXORA Support Team</strong>
     </p>
     """
     return _base_template(content, "Re: " + original_subject)
 
 
 def admin_contact_notification_html(sender_name: str, sender_email: str, subject: str, message: str) -> str:
+    safe_sender = html.escape(str(sender_name))
+    safe_email = html.escape(str(sender_email))
+    safe_subject = html.escape(str(subject))
+    safe_message = html.escape(str(message)).replace('\n', '<br/>')
     content = f"""
     <p class="greeting">📬 New Contact Form Submission</p>
     <div class="info-box">
-      <p><strong>From:</strong> {sender_name} ({sender_email})</p>
-      <p style="margin-top:8px;"><strong>Subject:</strong> {subject}</p>
-      <p style="margin-top:12px; color:#e2e8f0; background: rgba(255,255,255,0.05); padding:12px; border-radius:6px;">{message}</p>
+      <p><strong>From:</strong> {safe_sender} ({safe_email})</p>
+      <p style="margin-top:8px;"><strong>Subject:</strong> {safe_subject}</p>
+      <p style="margin-top:12px; color:#e2e8f0; background: rgba(255,255,255,0.05); padding:12px; border-radius:6px;">{safe_message}</p>
     </div>
     <p class="body-text">Please log in to the admin panel to respond.</p>
     """
-    return _base_template(content, "New Contact Message - MentiQ")
+    return _base_template(content, "New Contact Message - NEXORA")
 
 
 def contact_acknowledgement_html(name: str, subject: str, message: str, ticket_ref: str) -> str:
     """Professional auto-acknowledgement sent to the user right after they submit a contact form."""
+    safe_name = html.escape(str(name))
+    safe_subject = html.escape(str(subject))
+    snippet = str(message)[:120] + ('...' if len(str(message)) > 120 else '')
+    safe_snippet = html.escape(snippet)
+    safe_ref = html.escape(str(ticket_ref))
     content = f"""
-    <p class="greeting">Dear {name},</p>
+    <p class="greeting">Dear {safe_name},</p>
     <p class="body-text">
-      Thank you for reaching out to the <strong style="color:#c4b5fd;">MentiQ Support Team</strong>.
+      Thank you for reaching out to the <strong style="color:#c4b5fd;">NEXORA Support Team</strong>.
       We have successfully received your inquiry and want to assure you that it is being handled
       with the highest priority.
     </p>
@@ -170,15 +185,15 @@ def contact_acknowledgement_html(name: str, subject: str, message: str, ticket_r
       <table style="width:100%; border-collapse:collapse;">
         <tr>
           <td style="padding:6px 0; color:#64748b; font-size:13px; width:40%;">Reference No.</td>
-          <td style="padding:6px 0; color:#c4b5fd; font-size:13px; font-weight:600; font-family:monospace;">{ticket_ref}</td>
+          <td style="padding:6px 0; color:#c4b5fd; font-size:13px; font-weight:600; font-family:monospace;">{safe_ref}</td>
         </tr>
         <tr>
           <td style="padding:6px 0; color:#64748b; font-size:13px;">Subject</td>
-          <td style="padding:6px 0; color:#e2e8f0; font-size:13px;">{subject}</td>
+          <td style="padding:6px 0; color:#e2e8f0; font-size:13px;">{safe_subject}</td>
         </tr>
         <tr>
           <td style="padding:6px 0; color:#64748b; font-size:13px;">Your Message</td>
-          <td style="padding:6px 0; color:#94a3b8; font-size:13px; font-style:italic;">&ldquo;{message[:120]}{'...' if len(message) > 120 else ''}&rdquo;</td>
+          <td style="padding:6px 0; color:#94a3b8; font-size:13px; font-style:italic;">&ldquo;{safe_snippet}&rdquo;</td>
         </tr>
         <tr>
           <td style="padding:6px 0; color:#64748b; font-size:13px;">Expected Response</td>
@@ -194,18 +209,18 @@ def contact_acknowledgement_html(name: str, subject: str, message: str, ticket_r
 
     <p class="body-text">
       In the meantime, you may find answers to common questions in our Help Center, or
-      continue exploring courses on the MentiQ platform.
+      continue exploring courses on the NEXORA platform.
     </p>
 
     <p class="body-text" style="color:#64748b; font-size:13px; border-top:1px solid rgba(255,255,255,0.06); padding-top:20px; margin-top:8px;">
       This is an automated confirmation. Please do not reply directly to this email.<br/>
-      For urgent matters, contact us through the MentiQ app.<br/><br/>
+      For urgent matters, contact us through the NEXORA app.<br/><br/>
       Warm regards,<br/>
-      <strong style="color:#c4b5fd;">MentiQ Customer Support</strong><br/>
+      <strong style="color:#c4b5fd;">NEXORA Customer Support</strong><br/>
       <span style="color:#475569;">mentiq.learn@gmail.com</span>
     </p>
     """
-    return _base_template(content, "We've Received Your Message — MentiQ Support")
+    return _base_template(content, "We've Received Your Message — NEXORA Support")
 
 
 # ─── Core Sending Function ────────────────────────────────────────
@@ -246,14 +261,14 @@ def send_email(
 
         log.status = EmailLog.StatusChoices.SENT
         log.save(update_fields=['status', 'updated_at'])
-        logger.info(f"✅ Email sent to {to_email} | type={email_type}")
+        logger.info("Email sent | log_id=%s type=%s", log.id, email_type)
         return True
 
     except Exception as e:
         log.status = EmailLog.StatusChoices.FAILED
-        log.error_message = str(e)
+        log.error_message = e.__class__.__name__
         log.save(update_fields=['status', 'error_message', 'updated_at'])
-        logger.error(f"❌ Email failed to {to_email}: {e}")
+        logger.error("Email send failed | log_id=%s type=%s error_type=%s", log.id, email_type, e.__class__.__name__)
         return False
 
 
@@ -264,7 +279,7 @@ def send_welcome_email(user) -> bool:
     return send_email(
         to_email=user.email,
         to_name=getattr(user, 'name', '') or user.email,
-        subject="Welcome to MentiQ – Your Learning Journey Starts Now! 🚀",
+        subject="Welcome to NEXORA – Your Learning Journey Starts Now! 🚀",
         html_content=welcome_email_html(getattr(user, 'name', '') or 'there'),
         email_type='welcome',
     )
@@ -292,7 +307,7 @@ def notify_admin_of_contact(contact_message) -> bool:
         return False
     return send_email(
         to_email=admin_email,
-        to_name="MentiQ Admin",
+        to_name="NEXORA Admin",
         subject=f"[Contact] {contact_message.subject}",
         html_content=admin_contact_notification_html(
             sender_name=contact_message.sender_name,
@@ -313,7 +328,7 @@ def send_contact_acknowledgement(contact_message) -> bool:
     return send_email(
         to_email=contact_message.sender_email,
         to_name=contact_message.sender_name,
-        subject=f"[MentiQ Support] We've received your message — Ref: {ticket_ref}",
+        subject=f"[NEXORA Support] We've received your message — Ref: {ticket_ref}",
         html_content=contact_acknowledgement_html(
             name=contact_message.sender_name,
             subject=contact_message.subject,
@@ -322,11 +337,11 @@ def send_contact_acknowledgement(contact_message) -> bool:
         ),
         text_content=(
             f"Dear {contact_message.sender_name},\n\n"
-            f"Thank you for contacting MentiQ Support.\n"
+            f"Thank you for contacting NEXORA Support.\n"
             f"Reference No.: {ticket_ref}\n"
             f"Subject: {contact_message.subject}\n\n"
             f"We have received your inquiry and will respond within 24 business hours.\n\n"
-            f"Warm regards,\nMentiQ Customer Support"
+            f"Warm regards,\nNEXORA Customer Support"
         ),
         email_type='generic',
     )
@@ -348,10 +363,10 @@ def otp_email_html(name: str, otp_code: str) -> str:
     </p>
     <p class="body-text" style="color:#64748b; font-size:13px;">
         Stay secure,<br/>
-        <strong style="color:#c4b5fd;">The MentiQ Team</strong>
+        <strong style="color:#c4b5fd;">The NEXORA Team</strong>
     </p>
     """
-    return _base_template(content, "Verify Your Identity — MentiQ")
+    return _base_template(content, "Verify Your Identity — NEXORA")
 
 
 def send_otp_email(user, otp_code: str) -> bool:
@@ -359,7 +374,7 @@ def send_otp_email(user, otp_code: str) -> bool:
     return send_email(
         to_email=user.email,
         to_name=getattr(user, 'name', '') or user.email,
-        subject="Password Reset Verification Code - MentiQ",
+        subject="Password Reset Verification Code - NEXORA",
         html_content=otp_email_html(getattr(user, 'name', '') or 'there', otp_code),
         email_type='generic',
     )

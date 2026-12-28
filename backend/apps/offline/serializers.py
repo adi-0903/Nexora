@@ -2,6 +2,7 @@
 Serializers for offline mode - MicroLesson and OfflineDownload.
 """
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 from .models import MicroLesson, OfflineDownload
 
 
@@ -100,7 +101,7 @@ class OfflineDownloadSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at', 'updated_at']
 
 
-class InitiateDownloadSerializer(serializers.Serializer):
+class InitiateDownloadSerializer(StrictFieldsMixin, serializers.Serializer):
     """Serializer for initiating a micro-lesson download."""
     micro_lesson_id = serializers.UUIDField()
     device_info = serializers.CharField(max_length=255, required=False, default='')
@@ -118,15 +119,20 @@ class InitiateDownloadSerializer(serializers.Serializer):
         return value
 
 
-class SyncProgressSerializer(serializers.Serializer):
+class SyncProgressSerializer(StrictFieldsMixin, serializers.Serializer):
     """Serializer for syncing offline progress back to server."""
     download_id = serializers.UUIDField()
     progress_percentage = serializers.FloatField(min_value=0, max_value=100)
-    last_position_seconds = serializers.IntegerField(min_value=0)
+    last_position_seconds = serializers.IntegerField(min_value=0, max_value=864000)
     is_lesson_completed = serializers.BooleanField(required=False, default=False)
     completed_at_offline = serializers.DateTimeField(required=False, allow_null=True)
 
 
-class BulkSyncSerializer(serializers.Serializer):
+class BulkSyncSerializer(StrictFieldsMixin, serializers.Serializer):
     """Serializer for bulk-syncing multiple offline progress records."""
     items = SyncProgressSerializer(many=True)
+
+    def validate_items(self, value):
+        if len(value) > 200:
+            raise serializers.ValidationError('Maximum 200 sync items allowed per request.')
+        return value

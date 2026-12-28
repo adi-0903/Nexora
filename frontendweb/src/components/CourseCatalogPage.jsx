@@ -229,7 +229,7 @@ export function CourseCatalogPage({ onBack, onEnrollSuccess, userData, onUpgrade
                 <UpgradeLockCard
                     compact
                     title={`${planName} Course Limit Reached (${enrolledIds.size} / ${maxFreeCourses > 0 ? maxFreeCourses : 5} Courses)`}
-                    description={`Your ${planName} allows up to ${maxFreeCourses > 0 ? maxFreeCourses : 5} courses. Upgrade to MentiQ Pro or Ultimate to unlock unlimited courses.`}
+                    description={`Your ${planName} allows up to ${maxFreeCourses > 0 ? maxFreeCourses : 5} courses. Upgrade to NEXORA Pro or Ultimate to unlock unlimited courses.`}
                     requiredPlan="Pro or Ultimate"
                     ctaLabel="Upgrade Plan"
                     onUpgrade={onUpgrade}
@@ -282,7 +282,7 @@ export function CourseCatalogPage({ onBack, onEnrollSuccess, userData, onUpgrade
 
                 <div
                     className="cc-promo-card"
-                    style={{ backgroundImage: 'url("/courses-explore-more.jpg")' }}
+                    style={{ backgroundImage: 'linear-gradient(135deg, rgba(4, 21, 25, 0.88) 0%, rgba(16, 232, 198, 0.18) 100%), url("/auth-aurora-bg.jpg")', backgroundPosition: 'right bottom', backgroundSize: 'cover' }}
                 >
                     <div className="cc-promo-overlay" />
                     <div className="cc-promo-content">
@@ -444,7 +444,7 @@ export function CourseCatalogPage({ onBack, onEnrollSuccess, userData, onUpgrade
                                         <div className="cc-instructor-avatar">
                                             {(course.teacher_name || 'I')[0].toUpperCase()}
                                         </div>
-                                        <span>{course.teacher_name || 'MentiQ Instructor'}</span>
+                                        <span>{course.teacher_name || 'NEXORA Instructor'}</span>
                                         {course.grade_level && (
                                             <span className="cc-grade-chip">
                                                 <GraduationCap size={12} />

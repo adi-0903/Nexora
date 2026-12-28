@@ -46,7 +46,7 @@ export function CourseDetailPage({ courseId, onBack, onTakeQuiz, onStartLesson, 
             <div className="premium-page-wrapper slide-up">
                 <div className="loading-state" style={{ height: '60vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
                     <div className="premium-spinner"></div>
-                    <p style={{ marginTop: '1rem', color: '#94a3b8' }}>Syncing learning materials...</p>
+                    <p style={{ marginTop: '1rem', color: '#9db3b5' }}>Syncing learning materials...</p>
                 </div>
             </div>
         );
@@ -70,10 +70,10 @@ export function CourseDetailPage({ courseId, onBack, onTakeQuiz, onStartLesson, 
                     <button onClick={onBack} style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: 'white', padding: '8px', borderRadius: '12px', cursor: 'pointer' }}>
                         <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"></path></svg>
                     </button>
-                    <span style={{ color: '#6366f1', fontWeight: '800', fontSize: '0.8rem', textTransform: 'uppercase' }}>{course.category || 'Course Overview'}</span>
+                    <span style={{ color: '#10e8c6', fontWeight: '800', fontSize: '0.8rem', textTransform: 'uppercase' }}>{course.category || 'Course Overview'}</span>
                 </div>
                 <h1 className="premium-title" style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>{course.title}</h1>
-                <div style={{ display: 'flex', gap: '1.5rem', color: '#94a3b8', fontSize: '0.9rem' }}>
+                <div style={{ display: 'flex', gap: '1.5rem', color: '#9db3b5', fontSize: '0.9rem' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                         {course.teacher_name}
@@ -89,7 +89,7 @@ export function CourseDetailPage({ courseId, onBack, onTakeQuiz, onStartLesson, 
                 <div className="course-main-info">
                     <div className="card" style={{ padding: '2rem', marginBottom: '2rem', background: 'rgba(255,255,255,0.02)' }}>
                         <h3 style={{ color: 'white', marginBottom: '1rem' }}>Description</h3>
-                        <p style={{ color: '#94a3b8', lineHeight: '1.6', fontSize: '1rem' }}>{course.description || 'No description provided.'}</p>
+                        <p style={{ color: '#9db3b5', lineHeight: '1.6', fontSize: '1rem' }}>{course.description || 'No description provided.'}</p>
                     </div>
 
                     <h3 style={{ color: 'white', marginBottom: '1.5rem' }}>Curriculum</h3>
@@ -109,12 +109,12 @@ export function CourseDetailPage({ courseId, onBack, onTakeQuiz, onStartLesson, 
                                     border: '1px solid rgba(255,255,255,0.05)',
                                     transition: 'all 0.3s ease'
                                 }}>
-                                    <div style={{ width: '40px', height: '40px', background: 'rgba(99, 102, 241, 0.1)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6366f1', fontWeight: 'bold' }}>
+                                    <div style={{ width: '40px', height: '40px', background: 'rgba(16, 232, 198, 0.14)', border: '1px solid rgba(16, 232, 198, 0.3)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10e8c6', fontWeight: 'bold' }}>
                                         {idx + 1}
                                     </div>
                                     <div style={{ flexGrow: 1 }}>
                                         <h4 style={{ color: 'white', margin: 0, fontSize: '1rem' }}>{lesson.title}</h4>
-                                        <span style={{ color: '#64748b', fontSize: '0.8rem' }}>{lesson.file_type || 'Lecture'}</span>
+                                        <span style={{ color: '#9db3b5', fontSize: '0.8rem' }}>{lesson.file_type || 'Lecture'}</span>
                                     </div>
                                     <button 
                                         onClick={() => onStartLesson(lesson, lessons)}
@@ -122,9 +122,9 @@ export function CourseDetailPage({ courseId, onBack, onTakeQuiz, onStartLesson, 
                                             padding: '8px 16px',
                                             borderRadius: '12px',
                                             border: 'none',
-                                            background: 'white',
-                                            color: '#0f172a',
-                                            fontWeight: '600',
+                                            background: 'linear-gradient(95deg, #ff6b4a 0%, #f6b73c 100%)',
+                                            color: '#06161a',
+                                            fontWeight: '700',
                                             fontSize: '0.8rem',
                                             cursor: 'pointer'
                                         }}
@@ -138,7 +138,7 @@ export function CourseDetailPage({ courseId, onBack, onTakeQuiz, onStartLesson, 
                 </div>
 
                 <div className="course-sidebar-info">
-                    <div className="card" style={{ padding: '1.5rem', background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%)', border: '1px solid rgba(99, 102, 241, 0.2)' }}>
+                    <div className="card" style={{ padding: '1.5rem', background: 'linear-gradient(135deg, rgba(16, 232, 198, 0.1) 0%, rgba(246, 183, 60, 0.08) 100%)', border: '1px solid rgba(16, 232, 198, 0.25)' }}>
                         <h3 style={{ color: 'white', marginBottom: '1.5rem' }}>Quizzes</h3>
                         {!hasQuizAccess ? (
                             <UpgradeLockCard
@@ -150,7 +150,7 @@ export function CourseDetailPage({ courseId, onBack, onTakeQuiz, onStartLesson, 
                                 onUpgrade={onUpgrade}
                             />
                         ) : quizzes.length === 0 ? (
-                            <p style={{ color: '#94a3b8', fontSize: '0.9rem' }}>No quizzes available yet.</p>
+                            <p style={{ color: '#9db3b5', fontSize: '0.9rem' }}>No quizzes available yet.</p>
                         ) : (
                             quizzes.map(quiz => (
                                 <div key={quiz.id} style={{
@@ -161,10 +161,10 @@ export function CourseDetailPage({ courseId, onBack, onTakeQuiz, onStartLesson, 
                                 }}>
                                     <h4 style={{ color: 'white', margin: '0 0 0.5rem 0', fontSize: '0.9rem' }}>{quiz.title}</h4>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                        <span style={{ color: '#94a3b8', fontSize: '0.75rem' }}>{quiz.question_count || 0} Questions</span>
+                                        <span style={{ color: '#9db3b5', fontSize: '0.75rem' }}>{quiz.question_count || 0} Questions</span>
                                         <button
                                             onClick={() => onTakeQuiz(quiz.id)}
-                                            style={{ background: '#6366f1', border: 'none', color: 'white', padding: '4px 10px', borderRadius: '8px', fontSize: '0.7rem', fontWeight: '600', cursor: 'pointer' }}
+                                            style={{ background: '#10e8c6', border: 'none', color: '#06161a', padding: '5px 12px', borderRadius: '8px', fontSize: '0.72rem', fontWeight: '700', cursor: 'pointer' }}
                                         >
                                             TAKE QUIZ
                                         </button>
@@ -177,10 +177,10 @@ export function CourseDetailPage({ courseId, onBack, onTakeQuiz, onStartLesson, 
                     <div className="card" style={{ padding: '1.5rem', marginTop: '1.5rem', background: 'rgba(255,255,255,0.02)' }}>
                         <h4 style={{ color: 'white', marginBottom: '1rem' }}>Instructor</h4>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                            <img src={getAvatarFallback(course.teacher_name, '6366f1')} style={{ width: '40px', height: '40px', borderRadius: '50%' }} alt="Tutor" />
+                            <img src={getAvatarFallback(course.teacher_name, '0d9488')} style={{ width: '40px', height: '40px', borderRadius: '50%' }} alt="Tutor" />
                             <div>
                                 <div style={{ color: 'white', fontWeight: '600', fontSize: '0.9rem' }}>{course.teacher_name}</div>
-                                <div style={{ color: '#64748b', fontSize: '0.75rem' }}>Academic Expert</div>
+                                <div style={{ color: '#9db3b5', fontSize: '0.75rem' }}>Academic Expert</div>
                             </div>
                         </div>
                     </div>

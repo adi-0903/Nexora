@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 from .models import Notification, NotificationSetting
 
 
@@ -9,7 +10,7 @@ class NotificationSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class NotificationSettingSerializer(serializers.ModelSerializer):
+class NotificationSettingSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     class Meta:
         model = NotificationSetting
         fields = [

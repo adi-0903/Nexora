@@ -6,14 +6,23 @@ import logging
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
-from apps.core.permissions import IsAdminOrStaff
+from apps.core.permissions import IsStaff
+from apps.core.throttles import (
+    ContactFormIPThrottle,
+    ContactFormUserThrottle,
+    EmailCampaignSendThrottle,
+    EmailInboxSyncThrottle,
+    EmailJSConfigThrottle,
+)
 
+from apps.core.validators import validate_strict_query
 from .models import ContactMessage, EmailCampaign, EmailLog, InboxEmail
 from .serializers import (
     ContactMessageSerializer, EmailCampaignSerializer,
-    EmailLogSerializer, InboxEmailSerializer,
+    EmailLogQuerySerializer, EmailLogSerializer, InboxEmailSerializer,
 )
 
 logger = logging.getLogger(__name__)
@@ -28,10 +37,32 @@ class ContactFormView(APIView):
     Saves to DB and notifies admin via email.
     """
     permission_classes = [AllowAny]
+    throttle_classes = [AnonRateThrottle, UserRateThrottle, ContactFormIPThrottle, ContactFormUserThrottle]
 
     def post(self, request):
-        raw_priority = request.data.get('is_priority', False)
-        is_priority = raw_priority in (True, 'true', 'True', '1', 1)
+        payload = request.data.copy() if hasattr(request.data, 'copy') else dict(request.data)
+        # Allow frontend aliases `name`, `email`, `is_priority` without allowing arbitrary extra keys
+        if 'is_priority' in payload:
+            raw_priority = payload.pop('is_priority')
+            if isinstance(raw_priority, list):
+                raw_priority = raw_priority[0] if raw_priority else False
+            if raw_priority not in (True, False, 'true', 'false', 'True', 'False', '1', '0', 1, 0):
+                return Response(
+                    {'success': False, 'errors': {'is_priority': ['Must be a valid boolean.']}},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            is_priority = raw_priority in (True, 'true', 'True', '1', 1)
+        else:
+            is_priority = False
+        if 'name' in payload:
+            name_val = payload.pop('name')
+            if not payload.get('sender_name'):
+                payload['sender_name'] = name_val
+        if 'email' in payload:
+            email_val = payload.pop('email')
+            if not payload.get('sender_email'):
+                payload['sender_email'] = email_val
+
         if is_priority:
             if not request.user or not request.user.is_authenticated:
                 return Response(
@@ -42,12 +73,6 @@ class ContactFormView(APIView):
             blocked = require_feature_response(request.user, 'priority_support')
             if blocked:
                 return blocked
-
-        payload = request.data.copy() if hasattr(request.data, 'copy') else dict(request.data)
-        if not payload.get('sender_name') and payload.get('name'):
-            payload['sender_name'] = payload['name']
-        if not payload.get('sender_email') and payload.get('email'):
-            payload['sender_email'] = payload['email']
 
         serializer = ContactMessageSerializer(data=payload)
         if not serializer.is_valid():
@@ -109,7 +134,7 @@ class EmailCampaignListCreateView(generics.ListCreateAPIView):
     POST /api/v1/emails/campaigns/  — Create campaign
     """
     serializer_class = EmailCampaignSerializer
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [IsStaff]
     queryset = EmailCampaign.objects.all()
 
     def perform_create(self, serializer):
@@ -127,7 +152,8 @@ class EmailCampaignListCreateView(generics.ListCreateAPIView):
 
 class SendCampaignView(APIView):
     """POST /api/v1/emails/campaigns/<id>/send/ — Fire off a campaign via Celery."""
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [IsStaff]
+    throttle_classes = [UserRateThrottle, EmailCampaignSendThrottle]
 
     def post(self, request, id):
         try:
@@ -162,13 +188,14 @@ class SendCampaignView(APIView):
 class EmailLogListView(generics.ListAPIView):
     """GET /api/v1/emails/logs/ — View all sent email logs (admin)."""
     serializer_class = EmailLogSerializer
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [IsStaff]
     queryset = EmailLog.objects.all()
 
     def list(self, request, *args, **kwargs):
+        params = validate_strict_query(request, EmailLogQuerySerializer)
         qs = self.get_queryset()
-        email_type = request.query_params.get('type')
-        status_filter = request.query_params.get('status')
+        email_type = params.get('type')
+        status_filter = params.get('status')
         if email_type:
             qs = qs.filter(email_type=email_type)
         if status_filter:
@@ -182,7 +209,7 @@ class EmailLogListView(generics.ListAPIView):
 class InboxEmailListView(generics.ListAPIView):
     """GET /api/v1/emails/inbox/ — List emails received in Gmail inbox."""
     serializer_class = InboxEmailSerializer
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [IsStaff]
     queryset = InboxEmail.objects.all()
 
     def list(self, request, *args, **kwargs):
@@ -193,7 +220,8 @@ class InboxEmailListView(generics.ListAPIView):
 
 class SyncInboxView(APIView):
     """POST /api/v1/emails/inbox/sync/ — Pull latest emails from Gmail IMAP."""
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [IsStaff]
+    throttle_classes = [UserRateThrottle, EmailInboxSyncThrottle]
 
     def post(self, request):
         try:
@@ -210,15 +238,26 @@ class SyncInboxView(APIView):
                 result = fetch_inbox_emails(limit=50)
                 return Response({'success': True, 'data': result})
             except Exception as e2:
+                from apps.core.exceptions import make_reference_id
+                ref_id = make_reference_id()
+                logger.error("Inbox sync failed | ref=%s error_type=%s", ref_id, e2.__class__.__name__, exc_info=e2)
                 return Response(
-                    {'success': False, 'error': {'message': str(e2)}},
+                    {
+                        'success': False,
+                        'error': {
+                            'code': 'INTERNAL_SERVER_ERROR',
+                            'message': f'Unable to sync inbox right now. Please try again later. (Reference: {ref_id})',
+                            'reference_id': ref_id,
+                            'details': {},
+                        },
+                    },
                     status=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 )
 
 
 class MarkInboxReadView(APIView):
     """PATCH /api/v1/emails/inbox/<id>/read/"""
-    permission_classes = [IsAdminOrStaff]
+    permission_classes = [IsStaff]
 
     def patch(self, request, id):
         try:
@@ -238,6 +277,7 @@ class MarkInboxReadView(APIView):
 class EmailJSConfigView(APIView):
     """GET /api/v1/emails/emailjs-config/ — Return public EmailJS keys to frontend."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, EmailJSConfigThrottle]
 
     def get(self, request):
         from django.conf import settings

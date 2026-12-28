@@ -2,8 +2,11 @@
 Quiz views - CRUD for quizzes/questions, submit/grade, results.
 """
 import logging
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.throttling import UserRateThrottle
+from apps.core.throttles import QuizSubmitThrottle
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -20,6 +23,7 @@ from .serializers import (
     QuizDetailSerializer,
     QuizListSerializer,
     QuizQuestionCreateSerializer,
+    QuizQuestionInlineSerializer,
     QuizSubmitSerializer,
     QuizTeacherDetailSerializer,
 )
@@ -41,7 +45,11 @@ class QuizListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         from django.db.models import Count
         queryset = Quiz.objects.select_related('course').annotate(_question_count=Count('questions')).order_by('-created_at')
-        course_id = self.request.query_params.get('course')
+        class _QuizListQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            course = serializers.UUIDField(required=False)
+
+        params = validate_strict_query(self.request, _QuizListQuerySerializer)
+        course_id = params.get('course')
         if course_id:
             queryset = queryset.filter(course_id=course_id)
         # Students see only published quizzes
@@ -142,11 +150,8 @@ class QuizDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
-        is_owner_or_admin = (
-            instance.course.teacher == request.user
-            or getattr(request.user, 'role', None) == 'admin'
-        )
-        if is_owner_or_admin:
+        is_owner = instance.course.teacher == request.user
+        if is_owner:
             serializer = QuizTeacherDetailSerializer(instance)
             return Response({'success': True, 'data': serializer.data})
 
@@ -217,11 +222,9 @@ class QuizQuestionManageView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        data = request.data.copy()
-        data['quiz'] = quiz.id
-        serializer = QuizQuestionCreateSerializer(data=data)
+        serializer = QuizQuestionInlineSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        serializer.save(quiz=quiz)
         return Response({
             'success': True,
             'message': 'Question added successfully.',
@@ -230,12 +233,11 @@ class QuizQuestionManageView(APIView):
 
     def delete(self, request, quiz_id):
         """Delete a specific question by passing question_id in query."""
-        question_id = request.query_params.get('question_id')
-        if not question_id:
-            return Response(
-                {'success': False, 'error': {'message': 'question_id is required.'}},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        class _QuestionDeleteQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            question_id = serializers.UUIDField(required=True)
+
+        params = validate_strict_query(request, _QuestionDeleteQuerySerializer)
+        question_id = params['question_id']
         try:
             question = QuizQuestion.objects.get(
                 id=question_id, quiz_id=quiz_id, quiz__course__teacher=request.user
@@ -255,6 +257,7 @@ class QuizSubmitView(APIView):
     Student submits answers; server grades and returns result.
     """
     permission_classes = [IsAuthenticated, IsStudent]
+    throttle_classes = [UserRateThrottle, QuizSubmitThrottle]
 
     def post(self, request, quiz_id):
         from apps.payments.entitlements import require_feature_response
@@ -391,7 +394,7 @@ class QuizAttemptsView(generics.ListAPIView):
             queryset = queryset.filter(student=user)
         elif user.role == 'teacher':
             queryset = queryset.filter(quiz__course__teacher=user)
-        elif user.role != 'admin':
+        else:
             return QuizAttempt.objects.none()
 
         return queryset.order_by('-completed_at')

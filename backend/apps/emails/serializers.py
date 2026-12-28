@@ -2,10 +2,16 @@
 Email Serializers
 """
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 from .models import ContactMessage, EmailCampaign, EmailLog, InboxEmail
 
 
-class ContactMessageSerializer(serializers.ModelSerializer):
+class ContactMessageSerializer(StrictFieldsMixin, serializers.ModelSerializer):
+    sender_name = serializers.CharField(required=True, min_length=2, max_length=120)
+    sender_email = serializers.EmailField(required=True, max_length=254)
+    subject = serializers.CharField(required=True, min_length=2, max_length=200)
+    message = serializers.CharField(required=True, min_length=5, max_length=5000)
+
     class Meta:
         model = ContactMessage
         fields = [
@@ -15,7 +21,17 @@ class ContactMessageSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'status', 'reply_text', 'replied_at', 'created_at']
 
 
-class EmailCampaignSerializer(serializers.ModelSerializer):
+class EmailLogQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+    type = serializers.ChoiceField(choices=EmailLog.TypeChoices.values, required=False)
+    status = serializers.ChoiceField(choices=EmailLog.StatusChoices.values, required=False)
+
+
+class EmailCampaignSerializer(StrictFieldsMixin, serializers.ModelSerializer):
+    title = serializers.CharField(min_length=2, max_length=200)
+    subject = serializers.CharField(min_length=2, max_length=255)
+    body_html = serializers.CharField(min_length=1, max_length=50000)
+    body_text = serializers.CharField(required=False, allow_blank=True, max_length=50000)
+
     class Meta:
         model = EmailCampaign
         fields = [

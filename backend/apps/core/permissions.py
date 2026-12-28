@@ -64,39 +64,15 @@ class IsCourseTeacher(BasePermission):
         return False
 
 
-class IsAdmin(BasePermission):
-    """Only allows access to users with role='admin'."""
-    message = 'Only admins can perform this action.'
-
-    def has_permission(self, request, view):
-        return (
-            request.user
-            and request.user.is_authenticated
-            and request.user.role == 'admin'
-        )
-
-
-class IsAdminOrStaff(BasePermission):
-    """Allows access to role='admin' or Django staff users."""
-    message = 'Only admins can perform this action.'
+class IsStaff(BasePermission):
+    """Allows access to Django staff/superusers (for /admin/ operational endpoints)."""
+    message = 'Only staff users can perform this action.'
 
     def has_permission(self, request, view):
         return bool(
             request.user
             and request.user.is_authenticated
-            and (request.user.role == 'admin' or request.user.is_staff)
-        )
-
-
-class IsAdminOrTeacher(BasePermission):
-    """Allows access to admins and teachers."""
-    message = 'Only admins or teachers can perform this action.'
-
-    def has_permission(self, request, view):
-        return (
-            request.user
-            and request.user.is_authenticated
-            and request.user.role in ('admin', 'teacher')
+            and (request.user.is_staff or request.user.is_superuser)
         )
 
 

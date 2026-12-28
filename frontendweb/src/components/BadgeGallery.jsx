@@ -180,7 +180,7 @@ const BadgeGallery = ({ onNavigate, userData, onUpgrade }) => {
                 <div className="cert-loading" style={{ flexDirection: 'column', gap: '12px', padding: '48px 24px' }}>
                     <Award size={36} style={{ color: '#fbbf24' }} />
                     <h2 style={{ margin: 0, fontSize: '1.15rem', color: '#f8fafc' }}>No certificates earned yet</h2>
-                    <p style={{ margin: 0, color: '#94a3b8', maxWidth: '420px', textAlign: 'center' }}>
+                    <p style={{ margin: 0, color: '#9db3b5', maxWidth: '420px', textAlign: 'center' }}>
                         Complete courses, pass quizzes, and unlock achievement badges to earn verifiable certificates.
                     </p>
                     <button

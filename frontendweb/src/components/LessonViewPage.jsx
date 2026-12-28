@@ -194,7 +194,7 @@ export function LessonViewPage({ lesson, onBack, onNext, onPrev, hasNext, hasPre
                                             href={videoInfo.src}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#a5b4fc', fontWeight: 600, textDecoration: 'none' }}
+                                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#7ef3de', fontWeight: 600, textDecoration: 'none' }}
                                         >
                                             Open Video <ExternalLink size={16} />
                                         </a>

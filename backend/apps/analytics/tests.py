@@ -1,9 +1,9 @@
 """
 Regression tests for Analytics views.
 Covers:
-  - IsAdminOrTeacher permission (admins must access platform analytics)
+  - Teacher-only platform analytics access
   - Cross-teacher course IDOR blocked
-  - Invalid 'days' query param must not crash with 500
+  - Invalid 'days' query param rejected cleanly with 400 (not 500)
 """
 from django.test import TestCase, override_settings
 from rest_framework import status
@@ -38,19 +38,12 @@ class AnalyticsPermissionTest(TestCase):
         self.teacher = _u('ana2_tc@mentiq.com', role='teacher', name='AnaTc2')
         self.teacher2 = _u('ana2_tc2@mentiq.com', role='teacher', name='AnaTc2b')
         self.student = _u('ana2_st@mentiq.com', role='student', name='AnaSt2')
-        self.admin = _u('ana2_adm@mentiq.com', role='admin', name='AnaAdm2')
         self.course = _course(self.teacher)
 
     def test_student_cannot_access_platform_analytics(self):
         self.client.force_authenticate(user=self.student)
         resp = self.client.get('/api/v1/analytics/platform/')
         self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
-
-    def test_admin_can_access_platform_analytics(self):
-        """Regression for issue #3: IsAdminOrTeacher allows admins."""
-        self.client.force_authenticate(user=self.admin)
-        resp = self.client.get('/api/v1/analytics/platform/')
-        self.assertIn(resp.status_code, [status.HTTP_200_OK])
 
     def test_teacher_can_access_platform_analytics(self):
         self.client.force_authenticate(user=self.teacher)
@@ -68,23 +61,17 @@ class AnalyticsPermissionTest(TestCase):
         resp = self.client.get(f'/api/v1/analytics/course/{self.course.id}/')
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
-    def test_admin_can_access_any_course_analytics(self):
-        self.client.force_authenticate(user=self.admin)
-        resp = self.client.get(f'/api/v1/analytics/course/{self.course.id}/')
-        self.assertEqual(resp.status_code, status.HTTP_200_OK)
-
-    def test_invalid_days_does_not_crash(self):
-        """Regression for issue #8: non-integer 'days' returns 200, not 500."""
+    def test_invalid_days_returns_400(self):
         self.client.force_authenticate(user=self.teacher)
         resp = self.client.get('/api/v1/analytics/platform/history/?days=abc')
-        self.assertNotEqual(resp.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_negative_days_clamped(self):
+    def test_negative_days_returns_400(self):
         self.client.force_authenticate(user=self.teacher)
         resp = self.client.get('/api/v1/analytics/platform/history/?days=-5')
-        self.assertNotEqual(resp.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_huge_days_clamped(self):
+    def test_huge_days_returns_400(self):
         self.client.force_authenticate(user=self.teacher)
         resp = self.client.get('/api/v1/analytics/platform/history/?days=99999')
-        self.assertNotEqual(resp.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)

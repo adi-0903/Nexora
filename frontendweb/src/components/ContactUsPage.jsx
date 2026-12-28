@@ -130,7 +130,7 @@ export const ContactUsPage = ({ onBack, userData, onUpgrade }) => {
                             </div>
                             <div className="info-content">
                                 <h3>Visit Us</h3>
-                                <p>MentiQ Hub, Sector 42, Delhi</p>
+                                <p>NEXORA Hub, Sector 42, Delhi</p>
                             </div>
                         </div>
                     </div>
@@ -169,10 +169,10 @@ export const ContactUsPage = ({ onBack, userData, onUpgrade }) => {
                                 }}
                             >
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', color: '#e2e8f0' }}>
-                                    {hasPrioritySupport ? <Crown size={16} color="#fbbf24" /> : <Lock size={15} color="#94a3b8" />}
+                                    {hasPrioritySupport ? <Crown size={16} color="#fbbf24" /> : <Lock size={15} color="#9db3b5" />}
                                     <span>
                                         {hasPrioritySupport
-                                            ? 'Priority 24/7 Support active on your MentiQ Ultimate plan'
+                                            ? 'Priority 24/7 Support active on your NEXORA Ultimate plan'
                                             : `Priority 24/7 Support is locked on ${planName} (Ultimate plan only)`}
                                     </span>
                                 </div>
@@ -193,7 +193,7 @@ export const ContactUsPage = ({ onBack, userData, onUpgrade }) => {
                                             border: 'none',
                                             borderRadius: '8px',
                                             padding: '6px 12px',
-                                            background: 'linear-gradient(135deg, #7c3aed, #2563eb)',
+                                            background: 'linear-gradient(135deg, #f6b73c, #10e8c6)',
                                             color: '#fff',
                                             fontSize: '0.8rem',
                                             fontWeight: 600,

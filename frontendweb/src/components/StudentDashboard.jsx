@@ -15,6 +15,7 @@ import {
     Bot,
     Crown,
     TrendingUp,
+    Sparkles,
 } from 'lucide-react';
 import './StudentDashboard.css';
 import api from '../api';
@@ -52,10 +53,10 @@ function buildCalendarGrid(year, month) {
 }
 
 const CATEGORY_GRADIENTS = [
-    'linear-gradient(135deg, #0ea5e9 0%, #3b82f6 55%, #1e1b4b 100%)',
-    'linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #1e1b4b 100%)',
-    'linear-gradient(135deg, #2563eb 0%, #06b6d4 55%, #0f172a 100%)',
-    'linear-gradient(135deg, #7c3aed 0%, #ec4899 55%, #1e1b4b 100%)',
+    'linear-gradient(135deg, #064e44 0%, #0d9488 52%, #041519 100%)',
+    'linear-gradient(135deg, #78350f 0%, #d97706 52%, #072227 100%)',
+    'linear-gradient(135deg, #7c2d12 0%, #ea580c 52%, #061b20 100%)',
+    'linear-gradient(135deg, #0f3d44 0%, #10b981 52%, #041519 100%)',
 ];
 
 export function StudentDashboard({
@@ -168,36 +169,48 @@ export function StudentDashboard({
         }
     };
 
+    // Hero focus ring metrics
+    const heroRingR = 32;
+    const heroRingC = 2 * Math.PI * heroRingR;
+    const heroRingOffset = heroRingC - (Math.min(100, Math.max(0, overallProgress)) / 100) * heroRingC;
+
+    // Progress card ring metrics
     const ringRadius = 38;
     const ringCircumference = 2 * Math.PI * ringRadius;
     const ringOffset = ringCircumference - (Math.min(100, Math.max(0, overallProgress)) / 100) * ringCircumference;
 
-    // Sparkline points scaled softly by overallProgress
-    const pScale = Math.max(0.12, overallProgress / 100);
+    // Sparkline points scaled smoothly by overallProgress
+    const pScale = Math.max(0.14, overallProgress / 100);
     const sparkPoints = [
-        [8, 52 - 10 * pScale],
-        [34, 52 - 18 * pScale],
-        [60, 52 - 15 * pScale],
-        [86, 52 - 28 * pScale],
-        [112, 52 - 25 * pScale],
-        [138, 52 - 36 * pScale],
-        [164, 52 - 42 * pScale],
+        [8, 52 - 11 * pScale],
+        [34, 52 - 20 * pScale],
+        [60, 52 - 16 * pScale],
+        [86, 52 - 30 * pScale],
+        [112, 52 - 26 * pScale],
+        [138, 52 - 38 * pScale],
+        [164, 52 - 44 * pScale],
     ];
     const linePath = sparkPoints.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y.toFixed(1)}`).join(' ');
     const areaPath = `${linePath} L 164 58 L 8 58 Z`;
 
     return (
         <div className="sd-shell">
-            {/* Main 2-Column Workspace: Left (Hero+KPIs + My Courses) | Right (Calendar + Upcoming Classes) */}
+            {/* Main 2-Column Workspace: Left (Hero + KPIs + My Courses) | Right (Calendar + Upcoming Classes) */}
             <div className="sd-workspace-grid">
                 <div className="sd-main-col">
                     {/* Hero + 3 KPI Stack */}
                     <div className="sd-hero-row">
                         <section className="sd-hero-banner">
                             <div className="sd-hero-content">
-                                <span className="sd-hero-greeting">
-                                    {getTimeGreeting()}, {firstName}! <span aria-hidden="true">👋</span>
-                                </span>
+                                <div className="sd-hero-meta-row">
+                                    <span className="sd-hero-greeting">
+                                        {getTimeGreeting()}, {firstName}! <span aria-hidden="true">👋</span>
+                                    </span>
+                                    <span className="sd-streak-pill">
+                                        <Flame size={12} aria-hidden="true" />
+                                        <span>{lessonsCompleted > 0 ? `${lessonsCompleted} Lessons Done` : 'Active Streak'}</span>
+                                    </span>
+                                </div>
                                 <h1 className="sd-hero-title">
                                     Keep Learning,
                                     <br />
@@ -217,15 +230,46 @@ export function StudentDashboard({
                             </div>
 
                             <div className="sd-hero-visual" aria-hidden="true">
-                                <div className="sd-hero-play-card">
-                                    <Play size={22} fill="#ffffff" />
+                                <div className="sd-hero-focus-ring">
+                                    <svg width="82" height="82" viewBox="0 0 82 82">
+                                        <defs>
+                                            <linearGradient id="sdHeroRingGrad" x1="0" y1="0" x2="1" y2="1">
+                                                <stop offset="0%" stopColor="#10E8C6" />
+                                                <stop offset="100%" stopColor="#F6B73C" />
+                                            </linearGradient>
+                                        </defs>
+                                        <circle
+                                            cx="41"
+                                            cy="41"
+                                            r={heroRingR}
+                                            stroke="rgba(247,246,242,0.12)"
+                                            strokeWidth="6"
+                                            fill="none"
+                                        />
+                                        <circle
+                                            cx="41"
+                                            cy="41"
+                                            r={heroRingR}
+                                            stroke="url(#sdHeroRingGrad)"
+                                            strokeWidth="6"
+                                            strokeLinecap="round"
+                                            fill="none"
+                                            strokeDasharray={heroRingC}
+                                            strokeDashoffset={heroRingOffset}
+                                            transform="rotate(-90 41 41)"
+                                        />
+                                    </svg>
+                                    <div className="sd-hero-ring-center">
+                                        <Play size={16} fill="#F7F6F2" color="#F7F6F2" />
+                                    </div>
                                 </div>
+                                <span className="sd-hero-focus-label">{overallProgress}% Mastery</span>
                             </div>
                         </section>
 
                         <section className="sd-kpi-stack">
                             <div className="sd-kpi-card">
-                                <div className="sd-kpi-icon violet">
+                                <div className="sd-kpi-icon teal">
                                     <Play size={16} fill="currentColor" />
                                 </div>
                                 <div className="sd-kpi-meta">
@@ -245,7 +289,7 @@ export function StudentDashboard({
                             </div>
 
                             <div className="sd-kpi-card">
-                                <div className="sd-kpi-icon flame">
+                                <div className="sd-kpi-icon coral">
                                     <Flame size={16} />
                                 </div>
                                 <div className="sd-kpi-meta">
@@ -264,7 +308,7 @@ export function StudentDashboard({
                     <section className="sd-courses-section">
                         <div className="sd-section-head">
                             <div className="sd-section-title">
-                                <BookOpen size={17} className="sd-title-icon" />
+                                <BookOpen size={17} className="sd-title-icon teal" />
                                 <h2>My Courses</h2>
                             </div>
                             <button type="button" className="sd-link-btn" onClick={() => onSeeAllCourses?.()}>
@@ -307,7 +351,7 @@ export function StudentDashboard({
                                                         className="sd-course-play"
                                                         aria-label={`Continue ${course.title}`}
                                                     >
-                                                        <Play size={12} fill="#ffffff" />
+                                                        <Play size={12} fill="#06161a" />
                                                     </button>
                                                 </div>
                                             </div>
@@ -316,15 +360,15 @@ export function StudentDashboard({
                                 })}
                             </div>
                         ) : (
-                            <div className="sd-empty-courses" style={{ padding: '28px 18px', textAlign: 'center', borderRadius: '14px', background: 'rgba(255,255,255,0.03)', border: '1px dashed rgba(148,163,184,0.22)' }}>
-                                <p style={{ margin: '0 0 12px', color: '#94a3b8', fontSize: '0.92rem' }}>
-                                    You haven&apos;t enrolled in any courses yet.
-                                </p>
+                            <div className="sd-empty-courses">
+                                <div>
+                                    <strong>Start your learning momentum</strong>
+                                    <p>You haven&apos;t enrolled in any courses yet. Explore curated paths built for you.</p>
+                                </div>
                                 <button
                                     type="button"
-                                    className="sd-link-btn"
+                                    className="sd-hero-cta sd-cta-sm"
                                     onClick={() => onEnrollCourse?.()}
-                                    style={{ margin: '0 auto', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                                 >
                                     <span>Browse Course Catalog</span>
                                     <ArrowRight size={13} />
@@ -339,7 +383,7 @@ export function StudentDashboard({
                     <div className="sd-panel sd-calendar-panel">
                         <div className="sd-panel-head">
                             <span className="sd-panel-title">
-                                <CalendarIcon size={15} className="sd-title-icon" />
+                                <CalendarIcon size={15} className="sd-title-icon teal" />
                                 My Calendar
                             </span>
                             <button type="button" className="sd-link-btn" onClick={() => onOpenClassroom?.()}>
@@ -397,7 +441,7 @@ export function StudentDashboard({
                     <div className="sd-panel sd-classes-panel">
                         <div className="sd-panel-head">
                             <span className="sd-panel-title">
-                                <Video size={15} className="sd-title-icon" />
+                                <Video size={15} className="sd-title-icon coral" />
                                 Upcoming Classes
                             </span>
                             <button type="button" className="sd-link-btn" onClick={() => onOpenClassroom?.()}>
@@ -449,13 +493,13 @@ export function StudentDashboard({
                 </aside>
             </div>
 
-            {/* Bottom 4-Card Row */}
+            {/* Bottom 4-Card Retention Row */}
             <section className="sd-bottom-grid">
                 {/* 1. Your Progress (Ring + Sparkline) */}
                 <div className="sd-panel sd-bottom-card">
                     <div className="sd-panel-head">
                         <span className="sd-panel-title">
-                            <TrendingUp size={15} className="sd-title-icon" />
+                            <TrendingUp size={15} className="sd-title-icon teal" />
                             Your Progress
                         </span>
                         <button type="button" className="sd-link-btn" onClick={() => onSeeAllCourses?.()}>
@@ -470,7 +514,7 @@ export function StudentDashboard({
                                         cx="48"
                                         cy="48"
                                         r={ringRadius}
-                                        stroke="rgba(255,255,255,0.1)"
+                                        stroke="rgba(247,246,242,0.1)"
                                         strokeWidth="9"
                                         fill="none"
                                     />
@@ -488,8 +532,8 @@ export function StudentDashboard({
                                     />
                                     <defs>
                                         <linearGradient id="sdRingGrad" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0%" stopColor="#38bdf8" />
-                                            <stop offset="100%" stopColor="#8b5cf6" />
+                                            <stop offset="0%" stopColor="#10E8C6" />
+                                            <stop offset="100%" stopColor="#F6B73C" />
                                         </linearGradient>
                                     </defs>
                                 </svg>
@@ -503,14 +547,14 @@ export function StudentDashboard({
                             <svg className="sd-spark-svg" viewBox="0 0 172 64" fill="none">
                                 <defs>
                                     <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#6366f1" stopOpacity="0.45" />
-                                        <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
+                                        <stop offset="0%" stopColor="#10E8C6" stopOpacity="0.42" />
+                                        <stop offset="100%" stopColor="#10E8C6" stopOpacity="0" />
                                     </linearGradient>
                                 </defs>
                                 <path d={areaPath} fill="url(#sparkFill)" />
-                                <path d={linePath} stroke="#818cf8" strokeWidth="2.2" strokeLinecap="round" />
+                                <path d={linePath} stroke="#10E8C6" strokeWidth="2.2" strokeLinecap="round" />
                                 {sparkPoints.map(([x, y], idx) => (
-                                    <circle key={idx} cx={x} cy={y} r="2.6" fill="#c7d2fe" />
+                                    <circle key={idx} cx={x} cy={y} r="2.8" fill={idx === sparkPoints.length - 1 ? '#F6B73C' : '#10E8C6'} />
                                 ))}
                             </svg>
                             <div className="sd-spark-days">
@@ -545,8 +589,9 @@ export function StudentDashboard({
                                 </div>
                             ))
                         ) : (
-                            <div style={{ width: '100%', padding: '16px 10px', textAlign: 'center', color: '#94a3b8', fontSize: '0.86rem' }}>
-                                Complete lessons and quizzes to earn your first badge.
+                            <div className="sd-badges-empty">
+                                <Sparkles size={18} className="sd-title-icon amber" />
+                                <span>Complete lessons and quizzes to earn your first badge.</span>
                             </div>
                         )}
                     </div>
@@ -563,7 +608,7 @@ export function StudentDashboard({
                         </button>
                     </div>
                     <div className="sd-promo-art" aria-hidden="true">
-                        <Crown size={36} className="sd-promo-crown" />
+                        <Crown size={34} className="sd-promo-crown" />
                         <div className="sd-promo-steps">
                             <span />
                             <span />
@@ -572,7 +617,7 @@ export function StudentDashboard({
                     </div>
                 </div>
 
-                {/* 4. AI Learning Assistant */}
+                {/* 4. Qbit AI Learning Assistant */}
                 <div className="sd-panel sd-ai-card">
                     <div className="sd-ai-head">
                         <div className="sd-ai-bot">
@@ -581,7 +626,8 @@ export function StudentDashboard({
                         <div>
                             <strong>AI Learning Assistant</strong>
                             <span className="sd-ai-status">
-                                <span className="sd-online-dot" /> {!hasAiAccess || aiUpgradeLocked ? 'Pro Plan' : 'Online'}
+                                <span className={`sd-online-dot ${!hasAiAccess || aiUpgradeLocked ? 'locked' : ''}`} />
+                                {!hasAiAccess || aiUpgradeLocked ? 'Pro Plan' : 'Online'}
                             </span>
                         </div>
                     </div>
@@ -593,9 +639,8 @@ export function StudentDashboard({
                             </div>
                             <button
                                 type="button"
-                                className="sd-promo-btn"
+                                className="sd-promo-btn sd-ai-upgrade-btn"
                                 onClick={() => onUpgrade?.()}
-                                style={{ width: '100%', justifyContent: 'center' }}
                             >
                                 <span>Upgrade to Unlock AI</span>
                                 <ArrowRight size={14} />

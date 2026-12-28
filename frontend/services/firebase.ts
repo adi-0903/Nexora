@@ -1,20 +1,28 @@
 import { initializeApp, getApp, getApps } from 'firebase/app';
 
-// Firebase configuration
+// Firebase client configuration (loaded from EXPO_PUBLIC_* env vars — never hard-coded).
+// Note: Firebase client API keys identify the project and should be restricted in Google Cloud Console.
 export const firebaseConfig = {
-    apiKey: "AIzaSyCaNIGPrXP-6OwSxx0--spK60FV7vNeZ1w",
-    authDomain: "mentiq-b4f42.firebaseapp.com",
-    projectId: "mentiq-b4f42",
-    storageBucket: "mentiq-b4f42.firebasestorage.app",
-    messagingSenderId: "917542192032",
-    appId: "1:917542192032:web:419f721fa914fe71375ac5",
-    measurementId: "G-L86V5XCRRC"
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || '',
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || '',
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || '',
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || '',
+  measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID || '',
 };
 
-// Initialize Firebase (only for FCM push notifications)
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+// Initialize Firebase (only for FCM push notifications when configured)
+const isConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
+const app = isConfigured
+  ? (getApps().length === 0 ? initializeApp(firebaseConfig) : getApp())
+  : null;
 
-console.log('Firebase initialized (FCM only)');
+if (isConfigured) {
+  console.log('Firebase initialized (FCM only)');
+} else {
+  console.warn('Firebase env vars not set; skipping FCM client initialization.');
+}
 
 export { app };
 export default app;

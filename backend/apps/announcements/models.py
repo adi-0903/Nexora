@@ -4,6 +4,7 @@ Announcement models - Course-scoped or global announcements by teachers/admins.
 from django.conf import settings
 from django.db import models
 from apps.core.models import TimeStampedModel
+from apps.core.validators import RandomUploadPath
 
 
 class Announcement(TimeStampedModel):
@@ -19,7 +20,6 @@ class Announcement(TimeStampedModel):
         ALL = 'all', 'Everyone'
         STUDENTS = 'students', 'Students Only'
         TEACHERS = 'teachers', 'Teachers Only'
-        PARENTS = 'parents', 'Parents Only'
 
     teacher = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -45,7 +45,7 @@ class Announcement(TimeStampedModel):
         default=PriorityChoices.NORMAL,
     )
     is_pinned = models.BooleanField(default=False)
-    attachment = models.FileField(upload_to='announcements/%Y/%m/', blank=True, null=True)
+    attachment = models.FileField(upload_to=RandomUploadPath('announcements'), blank=True, null=True)
     target_audience = models.CharField(
         max_length=10,
         choices=AudienceChoices.choices,
@@ -59,10 +59,6 @@ class Announcement(TimeStampedModel):
         null=True,
         blank=True,
         help_text='If set, this is a personal announcement for this student only.',
-    )
-    created_by_admin = models.BooleanField(
-        default=False,
-        help_text='True if created by admin rather than a teacher',
     )
 
     class Meta:

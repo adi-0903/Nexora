@@ -2,10 +2,10 @@
     flex-grow: 1;
     padding: 1.5rem 2.25rem;
     background:
-        radial-gradient(circle at 84% 10%, rgba(99, 102, 241, 0.28), transparent 40%),
-        radial-gradient(circle at 48% 44%, rgba(139, 92, 246, 0.14), transparent 46%),
-        radial-gradient(circle at 16% 84%, rgba(56, 189, 248, 0.14), transparent 42%),
-        linear-gradient(145deg, #060a1e 0%, #090f2d 55%, #0e153d 100%);
+        radial-gradient(circle at 86% 8%, rgba(16, 232, 198, 0.14), transparent 38%),
+        radial-gradient(circle at 52% 48%, rgba(246, 183, 60, 0.08), transparent 44%),
+        radial-gradient(circle at 14% 86%, rgba(255, 107, 74, 0.1), transparent 40%),
+        linear-gradient(145deg, #041519 0%, #061d22 55%, #072227 100%);
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
@@ -22,194 +22,261 @@
 .main-content.lesson-view-mode {
     padding: 0;
     gap: 0;
-    background: #17130e; /* Ancestral Ink from Digital Haveli */
+    background: #041519;
     height: 100vh;
     overflow: hidden;
 }
 
-/* ================================
-   Premium Splash / Init Screen
-   ================================ */
+/* =========================================================
+   NEXORA Cinema Splash Screen
+   Restrained Obsidian Depth + Choreographed Reveal (~3.1s)
+   ========================================================= */
 .splash-screen {
-    height: 100vh;
-    width: 100vw;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
     display: flex;
-    justify-content: center;
     align-items: center;
-    padding: 24px;
-    background:
-        radial-gradient(circle at 82% 14%, rgba(99, 102, 241, 0.24), transparent 42%),
-        radial-gradient(circle at 18% 82%, rgba(56, 189, 248, 0.16), transparent 44%),
-        linear-gradient(145deg, #050817 0%, #080d28 55%, #0c1338 100%);
-    position: relative;
+    justify-content: center;
+    background: radial-gradient(ellipse 75% 65% at 50% 48%, #071b18 0%, #040d0c 52%, #020505 100%);
     overflow: hidden;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.splash-grid-bg {
+.splash-screen.is-leaving {
+    opacity: 0;
+    transform: scale(1.03);
+    pointer-events: none;
+}
+
+/* Rich layered aurora backdrop with slow cinema zoom */
+.nxs-bg-photo {
+    position: absolute;
+    inset: -4%;
+    background: url('/auth-aurora-bg.jpg') center center / cover no-repeat;
+    opacity: 0.72;
+    filter: saturate(1.18) brightness(0.85);
+    animation: nxsKenBurns 6s ease-out forwards;
+    pointer-events: none;
+}
+
+.nxs-bg-vignette {
     position: absolute;
     inset: 0;
-    background-image:
-        linear-gradient(rgba(129, 140, 248, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(129, 140, 248, 0.05) 1px, transparent 1px);
-    background-size: 46px 46px;
-    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85) 20%, transparent 74%);
+    background:
+        radial-gradient(ellipse 66% 56% at 50% 48%, rgba(4, 21, 25, 0.25) 0%, rgba(2, 10, 12, 0.78) 72%, rgba(2, 5, 5, 0.94) 100%),
+        linear-gradient(180deg, rgba(4, 16, 18, 0.55) 0%, rgba(4, 16, 18, 0.2) 50%, rgba(2, 8, 10, 0.72) 100%);
     pointer-events: none;
 }
 
-.splash-glow {
+/* Soft diagonal volumetric sheen drifting across the scene */
+.nxs-sheen {
     position: absolute;
-    border-radius: 50%;
-    filter: blur(28px);
+    inset: -20% -60%;
+    background: linear-gradient(
+        112deg,
+        transparent 38%,
+        rgba(132, 204, 22, 0.08) 48%,
+        rgba(16, 232, 198, 0.1) 52%,
+        transparent 62%
+    );
+    animation: nxsSheenSweep 4.4s ease-in-out infinite;
     pointer-events: none;
 }
 
-.splash-glow-primary {
-    width: 460px;
-    height: 460px;
-    background: radial-gradient(circle, rgba(99, 102, 241, 0.32) 0%, transparent 68%);
-    top: 46%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    animation: splashPulse 3.2s ease-in-out infinite;
+/* Floating bioluminescent bokeh particles */
+.nxs-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
 }
 
-.splash-glow-secondary {
-    width: 340px;
-    height: 340px;
-    background: radial-gradient(circle, rgba(6, 182, 212, 0.2) 0%, transparent 70%);
-    bottom: 10%;
+.nxs-p {
+    position: absolute;
+    border-radius: 999px;
+    background: #a3e635;
+    box-shadow: 0 0 14px 3px rgba(132, 204, 22, 0.55);
+    opacity: 0;
+    animation: nxsParticleDrift 5.5s ease-in-out infinite;
+}
+
+.nxs-p.p1 { width: 4px; height: 4px; left: 12%; bottom: 14%; animation-delay: 0s; background: #10e8c6; box-shadow: 0 0 12px 3px rgba(16, 232, 198, 0.55); }
+.nxs-p.p2 { width: 3px; height: 3px; left: 24%; bottom: 26%; animation-delay: 0.9s; }
+.nxs-p.p3 { width: 5px; height: 5px; left: 38%; bottom: 12%; animation-delay: 1.8s; background: #f6b73c; box-shadow: 0 0 14px 3px rgba(246, 183, 60, 0.5); }
+.nxs-p.p4 { width: 3px; height: 3px; left: 56%; bottom: 18%; animation-delay: 0.4s; background: #10e8c6; }
+.nxs-p.p5 { width: 4px; height: 4px; left: 68%; bottom: 10%; animation-delay: 1.4s; }
+.nxs-p.p6 { width: 3px; height: 3px; left: 79%; bottom: 24%; animation-delay: 2.2s; background: #f6b73c; }
+.nxs-p.p7 { width: 5px; height: 5px; left: 88%; bottom: 16%; animation-delay: 0.7s; background: #10e8c6; box-shadow: 0 0 14px 3px rgba(16, 232, 198, 0.55); }
+.nxs-p.p8 { width: 3px; height: 3px; left: 46%; bottom: 28%; animation-delay: 1.9s; }
+
+/* Soft volumetric breathing aurora — zero harsh wireframe shapes */
+.nxs-ambient {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(130px);
+    pointer-events: none;
+}
+
+.nxs-ambient-lime {
+    width: 620px;
+    height: 360px;
+    left: 28%;
+    top: 32%;
+    background: radial-gradient(circle, rgba(132, 204, 22, 0.18) 0%, transparent 70%);
+    animation: nxsBreathLime 4.2s ease-in-out infinite alternate;
+}
+
+.nxs-ambient-teal {
+    width: 560px;
+    height: 380px;
     right: 18%;
-    animation: splashPulseSecondary 4.2s ease-in-out infinite;
+    bottom: 22%;
+    background: radial-gradient(circle, rgba(16, 232, 198, 0.14) 0%, transparent 70%);
+    animation: nxsBreathTeal 4.8s ease-in-out infinite alternate;
 }
 
-.splash-card {
+.nxs-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(157, 179, 181, 0.09) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 10%, transparent 82%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 10%, transparent 82%);
+    pointer-events: none;
+}
+
+.nxs-stage {
     position: relative;
     z-index: 2;
-    width: 100%;
-    max-width: 410px;
-    padding: 38px 34px 32px;
-    border-radius: 26px;
-    background: linear-gradient(180deg, rgba(18, 24, 58, 0.78) 0%, rgba(10, 14, 38, 0.9) 100%);
-    border: 1px solid rgba(129, 140, 248, 0.24);
-    backdrop-filter: blur(24px);
-    box-shadow:
-        0 28px 70px rgba(3, 6, 22, 0.72),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
-    animation: splashFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    padding: 0 2rem;
 }
 
-.splash-orb-stage {
-    position: relative;
-    width: 108px;
-    height: 108px;
+.nxs-lockup {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 20px;
+    gap: clamp(1.2rem, 2.8vw, 2.4rem);
 }
 
-.splash-orbit-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1.5px dashed rgba(129, 140, 248, 0.42);
-    animation: splashOrbitSpin 10s linear infinite;
-}
-
-.splash-orb {
-    width: 80px;
-    height: 80px;
-    border-radius: 24px;
-    padding: 2px;
-    background: linear-gradient(135deg, #818cf8 0%, #4f46e5 50%, #38bdf8 100%);
+/* Emblem — NO extra fake orbit ring, NO box, soft radial mask melts edges */
+.nxs-emblem-wrap {
+    width: clamp(132px, 17vw, 224px);
+    height: clamp(132px, 17vw, 224px);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow:
-        0 0 36px rgba(99, 102, 241, 0.55),
-        0 10px 26px rgba(56, 189, 248, 0.22);
-    animation: splashOrbFloat 2.8s ease-in-out infinite;
+    flex-shrink: 0;
+    opacity: 0;
+    animation: nxsEmblemIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
 }
 
-.splash-orb-inner {
+.nxs-emblem {
     width: 100%;
     height: 100%;
-    border-radius: 22px;
-    background: rgba(8, 12, 32, 0.88);
-    backdrop-filter: blur(10px);
-    display: flex;
+    object-fit: contain;
+    mix-blend-mode: screen;
+    mask-image: radial-gradient(ellipse 46% 42% at 50% 50%, #000 58%, transparent 94%);
+    -webkit-mask-image: radial-gradient(ellipse 46% 42% at 50% 50%, #000 58%, transparent 94%);
+    filter: drop-shadow(0 0 28px rgba(132, 204, 22, 0.42));
+}
+
+.nxs-wordmark-box {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-start;
+}
+
+.nxs-wordmark-reveal {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    animation: nxsWipeReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+}
+
+.nxs-wordmark-box .nx-wordmark-stack {
+    gap: 0.55rem;
     align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.nxs-wordmark-box .nx-wordmark-svg {
+    height: clamp(54px, 7.6vw, 98px);
+    width: auto;
+    display: block;
+    filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.65));
+}
+
+.nxs-wordmark-box .nx-tagline {
+    font-family: 'Inter', sans-serif;
+    font-style: italic;
+    font-size: clamp(0.76rem, 1.25vw, 1.1rem);
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    color: rgba(247, 246, 242, 0.82);
+    white-space: nowrap;
+    opacity: 0;
+    animation: nxsTaglineIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.95s forwards;
+}
+
+.nxs-wordmark-box .nx-tagline-accent {
+    color: #84cc16;
+}
+
+.nxs-tm {
+    position: absolute;
+    top: 4px;
+    right: -28px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: rgba(247, 246, 242, 0.68);
+    opacity: 0;
+    animation: nxsTaglineIn 0.5s ease 1.05s forwards;
+}
+
+/* Precision hairline progress bar (0 -> 100% over 2.65s) */
+.nxs-progress-wrap {
+    margin-top: 2.75rem;
+    opacity: 0;
+    animation: nxsTaglineIn 0.5s ease 0.8s forwards;
+}
+
+.nxs-progress-track {
+    width: 340px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(247, 246, 242, 0.1);
     overflow: hidden;
 }
 
-.splash-logo-img {
-    width: 52px;
-    height: 52px;
-    object-fit: contain;
-    filter: drop-shadow(0 4px 12px rgba(99, 102, 241, 0.45));
-}
-
-.splash-title {
-    font-size: 2.15rem;
-    font-weight: 800;
-    color: #ffffff;
-    margin: 0;
-    letter-spacing: -0.03em;
-    background: linear-gradient(135deg, #ffffff 15%, #c7d2fe 65%, #7dd3fc 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.splash-pill-tag {
-    margin-top: 8px;
-    padding: 4px 12px;
+.nxs-progress-fill {
+    height: 100%;
+    width: 0%;
     border-radius: 999px;
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #a5b4fc;
-    background: rgba(99, 102, 241, 0.14);
-    border: 1px solid rgba(129, 140, 248, 0.24);
+    background: linear-gradient(90deg, #84cc16 0%, #bef264 48%, #10e8c6 100%);
+    box-shadow: 0 0 12px rgba(132, 204, 22, 0.65);
+    animation: nxsProgressFill 2.3s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
 }
 
-.splash-status-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: 22px 0 12px;
-}
-
-.splash-live-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #38bdf8;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
-    animation: splashDotPulse 1.4s ease-in-out infinite;
-}
-
-.splash-subtitle {
-    color: #cbd5e1;
-    font-size: 0.84rem;
-    margin: 0;
-    letter-spacing: 0.01em;
+.nxs-caption {
+    margin-top: 0.95rem;
+    font-size: 0.72rem;
     font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(157, 179, 181, 0.78);
+    animation: nxsCaptionFade 0.4s ease;
 }
 
+/* Kept for PageLoader inside Suspense fallback */
 .splash-loader {
     width: 100%;
     max-width: 240px;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.08);
+    height: 3px;
+    background: rgba(247, 246, 242, 0.08);
     border-radius: 999px;
     overflow: hidden;
 }
@@ -218,130 +285,148 @@
     width: 44%;
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #6366f1, #38bdf8, #a855f7, #6366f1);
-    background-size: 200% 100%;
-    animation: splashSlide 1.35s ease-in-out infinite;
+    background: linear-gradient(90deg, #4d7c0f, #84cc16, #10e8c6);
+    animation: nxsFallbackSlide 1.35s ease-in-out infinite;
 }
 
-.splash-modules {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 22px;
-    flex-wrap: wrap;
-}
-
-.splash-module-chip {
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-size: 0.74rem;
-    font-weight: 500;
-    color: #94a3b8;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    animation: splashChipPulse 2.1s ease-in-out infinite;
-}
-
-.splash-module-chip.delay-1 {
-    animation-delay: 0.35s;
-}
-
-.splash-module-chip.delay-2 {
-    animation-delay: 0.7s;
-}
-
-@keyframes splashPulse {
-    0%,
-    100% {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 0.65;
-    }
-
-    50% {
-        transform: translate(-50%, -50%) scale(1.14);
-        opacity: 1;
-    }
-}
-
-@keyframes splashPulseSecondary {
-    0%,
-    100% {
-        transform: scale(1);
-        opacity: 0.45;
-    }
-
-    50% {
-        transform: scale(1.18);
-        opacity: 0.85;
-    }
-}
-
-@keyframes splashOrbitSpin {
-    from {
-        transform: rotate(0deg);
-    }
-
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-@keyframes splashFadeIn {
+@keyframes nxsEmblemIn {
     from {
         opacity: 0;
-        transform: translateY(14px) scale(0.98);
+        transform: scale(0.84);
+        filter: blur(8px);
     }
-
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: scale(1);
+        filter: blur(0);
     }
 }
 
-@keyframes splashOrbFloat {
-    0%,
-    100% {
+@keyframes nxsWipeReveal {
+    from {
+        opacity: 0.4;
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(0 0% 0 0);
+    }
+}
+
+@keyframes nxsTaglineIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
         transform: translateY(0);
     }
+}
 
-    50% {
-        transform: translateY(-6px);
+@keyframes nxsProgressFill {
+    0% {
+        width: 0%;
+    }
+    38% {
+        width: 44%;
+    }
+    72% {
+        width: 78%;
+    }
+    100% {
+        width: 100%;
     }
 }
 
-@keyframes splashDotPulse {
-    0%,
-    100% {
-        transform: scale(0.9);
-        opacity: 0.6;
+@keyframes nxsCaptionFade {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
     }
-
-    50% {
-        transform: scale(1.2);
+    to {
         opacity: 1;
+        transform: translateY(0);
     }
 }
 
-@keyframes splashChipPulse {
-    0%,
-    100% {
-        color: #94a3b8;
-        border-color: rgba(148, 163, 184, 0.14);
+@keyframes nxsBreathLime {
+    from {
+        opacity: 0.65;
+        transform: scale(0.95) translateX(-16px);
     }
+    to {
+        opacity: 1;
+        transform: scale(1.08) translateX(18px);
+    }
+}
 
+@keyframes nxsBreathTeal {
+    from {
+        opacity: 0.55;
+        transform: scale(0.94) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.08) translateY(-14px);
+    }
+}
+
+@keyframes nxsKenBurns {
+    from {
+        transform: scale(1.0);
+    }
+    to {
+        transform: scale(1.08);
+    }
+}
+
+@keyframes nxsSheenSweep {
+    0% {
+        transform: translateX(-28%);
+    }
     50% {
-        color: #e0e7ff;
-        border-color: rgba(129, 140, 248, 0.38);
+        transform: translateX(28%);
+    }
+    100% {
+        transform: translateX(-28%);
     }
 }
 
-@keyframes splashSlide {
+@keyframes nxsParticleDrift {
+    0% {
+        transform: translateY(0) scale(0.8);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.85;
+    }
+    75% {
+        opacity: 0.55;
+    }
+    100% {
+        transform: translateY(-140px) scale(1.1);
+        opacity: 0;
+    }
+}
+
+@keyframes nxsFallbackSlide {
     0% {
         transform: translateX(-110%);
     }
-
     100% {
-        transform: translateX(260%);
+        transform: translateX(340%);
+    }
+}
+
+@media (max-width: 720px) {
+    .nxs-lockup {
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .nxs-tm {
+        right: -16px;
+        top: -2px;
     }
 }

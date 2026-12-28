@@ -17,8 +17,11 @@ services:
         generateValue: true
       - key: ALLOWED_HOSTS
         value: .onrender.com,localhost,127.0.0.1
+      # Set REDIS_URL in Render to share rate-limit counters across all Gunicorn workers
       - key: USE_REMOTE_REDIS
-        value: "False"
+        value: "True"
+      - key: REDIS_URL
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: GROQ_API_KEY

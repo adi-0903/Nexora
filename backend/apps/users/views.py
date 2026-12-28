@@ -24,10 +24,30 @@ from .serializers import (
     ChangePasswordSerializer,
     CustomTokenObtainPairSerializer,
     FCMTokenSerializer,
+    ForgotPasswordRequestSerializer,
+    ForgotPasswordVerifySerializer,
+    LogoutSerializer,
+    PhoneOTPRequestSerializer,
     PhoneOTPVerifySerializer,
     RegisterSerializer,
     UserProfileSerializer,
     UserUpdateSerializer,
+)
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
+from apps.core.throttles import (
+    ChangePasswordIPThrottle,
+    ChangePasswordUserThrottle,
+    FCMTokenRateThrottle,
+    FileUploadThrottle,
+    LoginRateThrottle,
+    LogoutRateThrottle,
+    OTPRequestBurstThrottle,
+    OTPRequestSustainedThrottle,
+    OTPVerifyRateThrottle,
+    PasswordResetRequestSustainedThrottle,
+    ProfileWriteThrottle,
+    RegisterRateThrottle,
+    TokenRefreshRateThrottle,
 )
 from .throttles import PasswordResetRequestThrottle, PasswordResetVerifyThrottle
 
@@ -38,12 +58,20 @@ class LoginView(TokenObtainPairView):
     """Login endpoint - returns JWT access & refresh tokens with user data."""
     serializer_class = CustomTokenObtainPairSerializer
     permission_classes = [AllowAny]
+    throttle_classes = [AnonRateThrottle, LoginRateThrottle]
+
+
+class ThrottledTokenRefreshView(TokenRefreshView):
+    """Rate-limited JWT refresh endpoint."""
+    permission_classes = [AllowAny]
+    throttle_classes = [AnonRateThrottle, TokenRefreshRateThrottle]
 
 
 class RegisterView(generics.CreateAPIView):
     """Register a new student or teacher account."""
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
+    throttle_classes = [AnonRateThrottle, RegisterRateThrottle]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -86,10 +114,13 @@ class RegisterView(generics.CreateAPIView):
 class LogoutView(APIView):
     """Logout - blacklists the refresh token."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, LogoutRateThrottle]
 
     def post(self, request):
+        serializer = LogoutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
         try:
-            refresh_token = request.data.get('refresh')
+            refresh_token = serializer.validated_data.get('refresh')
             if refresh_token:
                 token = RefreshToken(refresh_token)
                 token.blacklist()
@@ -107,6 +138,7 @@ class LogoutView(APIView):
 class ProfileView(generics.RetrieveUpdateAPIView):
     """Get or update the current user's profile."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, ProfileWriteThrottle, FileUploadThrottle]
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
     def get_serializer_class(self):
@@ -139,6 +171,7 @@ class ProfileView(generics.RetrieveUpdateAPIView):
 class ChangePasswordView(APIView):
     """Change the current user's password."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, ChangePasswordUserThrottle, ChangePasswordIPThrottle]
 
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
@@ -156,6 +189,7 @@ class ChangePasswordView(APIView):
 class UpdateFCMTokenView(APIView):
     """Update the user's FCM token for push notifications."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, FCMTokenRateThrottle]
 
     def post(self, request):
         serializer = FCMTokenSerializer(data=request.data)
@@ -173,10 +207,13 @@ class UpdateFCMTokenView(APIView):
 class RequestPhoneOTPView(APIView):
     """View to request a phone verification OTP."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, OTPRequestBurstThrottle, OTPRequestSustainedThrottle]
 
     def post(self, request):
         user = request.user
-        phone_number = request.data.get('phone_number') or user.phone_number
+        serializer = PhoneOTPRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        phone_number = serializer.validated_data.get('phone_number') or user.phone_number
 
         if not phone_number:
             return Response({
@@ -190,7 +227,7 @@ class RequestPhoneOTPView(APIView):
         if not target_phone.startswith('+'):
             target_phone = f'+91{target_phone}'  # Default to India country code
 
-        logger.debug("Attempting to send OTP to %s via Twilio", target_phone)
+        logger.debug("Attempting to send OTP via Twilio for user=%s", user.id)
 
         # Update user's phone number if provided and different
         if phone_number != user.phone_number:
@@ -241,6 +278,7 @@ class RequestPhoneOTPView(APIView):
 class VerifyPhoneOTPView(APIView):
     """View to verify a phone verification OTP."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, OTPVerifyRateThrottle]
 
     def post(self, request):
         serializer = PhoneOTPVerifySerializer(data=request.data)
@@ -304,15 +342,12 @@ class VerifyPhoneOTPView(APIView):
 class ForgotPasswordRequestView(APIView):
     """View to request a password reset OTP (Public)."""
     permission_classes = [AllowAny]
-    throttle_classes = [PasswordResetRequestThrottle]
+    throttle_classes = [AnonRateThrottle, PasswordResetRequestThrottle, PasswordResetRequestSustainedThrottle]
 
     def post(self, request):
-        identifier = request.data.get('identifier')
-        if not identifier:
-            return Response({
-                'success': False,
-                'message': 'Email, Phone, or ID is required.'
-            }, status=status.HTTP_400_BAD_REQUEST)
+        serializer = ForgotPasswordRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        identifier = serializer.validated_data['identifier']
 
         # Normalize identifier if it looks like a phone
         normalized_id = identifier.strip().replace(' ', '').replace('-', '')
@@ -406,18 +441,14 @@ class ForgotPasswordRequestView(APIView):
 class ForgotPasswordVerifyView(APIView):
     """View to verify OTP and reset password (Public)."""
     permission_classes = [AllowAny]
-    throttle_classes = [PasswordResetVerifyThrottle]
+    throttle_classes = [AnonRateThrottle, PasswordResetVerifyThrottle]
 
     def post(self, request):
-        identifier = request.data.get('identifier')
-        otp_code = request.data.get('otp_code')
-        new_password = request.data.get('new_password')
-
-        if not all([identifier, otp_code, new_password]):
-            return Response({
-                'success': False,
-                'message': 'All fields (identifier, code, new password) are required.'
-            }, status=status.HTTP_400_BAD_REQUEST)
+        serializer = ForgotPasswordVerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        identifier = serializer.validated_data['identifier']
+        otp_code = serializer.validated_data['otp_code']
+        new_password = serializer.validated_data['new_password']
 
         # Normalize identifier if it looks like a phone
         normalized_id = identifier.strip().replace(' ', '').replace('-', '')

@@ -129,7 +129,7 @@
     color: #fff;
     margin-bottom: 10px;
     text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-    background: linear-gradient(135deg, #fff 0%, #e2e8f0 100%);
+    background: linear-gradient(135deg, #fff 0%, #f7f6f2 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -186,7 +186,7 @@
 
 .badge-description {
     font-size: 0.95rem;
-    color: #e2e8f0;
+    color: #f7f6f2;
     margin-bottom: 12px;
     line-height: 1.6;
     font-weight: 400;

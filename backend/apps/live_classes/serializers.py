@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 from .models import Attendance, LiveClass, LiveClassChat, LiveClassParticipant
 
 
@@ -41,10 +42,20 @@ class LiveClassDetailSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'teacher', 'channel_name', 'created_at', 'updated_at']
 
 
-class LiveClassCreateSerializer(serializers.ModelSerializer):
+class LiveClassCreateSerializer(StrictFieldsMixin, serializers.ModelSerializer):
+    title = serializers.CharField(min_length=2, max_length=200)
+    description = serializers.CharField(required=False, allow_blank=True, max_length=2000)
+    max_participants = serializers.IntegerField(required=False, min_value=1, max_value=1000)
+
     class Meta:
         model = LiveClass
         fields = ['title', 'description', 'course', 'scheduled_at', 'max_participants']
+
+    def validate_course(self, value):
+        request = self.context.get('request')
+        if value and request and value.teacher_id != request.user.id:
+            raise serializers.ValidationError('You can only schedule live classes for your own courses.')
+        return value
 
     def create(self, validated_data):
         import shortuuid

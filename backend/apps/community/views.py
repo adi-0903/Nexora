@@ -1,6 +1,9 @@
 from django.db.models import Count, F
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.throttling import UserRateThrottle
+from apps.core.throttles import CommunityPostWriteThrottle, CommunityReplyThrottle
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -26,6 +29,7 @@ class CommunityPostListCreateView(generics.ListCreateAPIView):
     """
     serializer_class = CommunityPostSerializer
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, CommunityPostWriteThrottle]
     pagination_class = None
 
     def get_queryset(self):
@@ -37,7 +41,15 @@ class CommunityPostListCreateView(generics.ListCreateAPIView):
                 replies_count=Count('replies', distinct=True),
             )
         )
-        tab = self.request.query_params.get('tab', 'discussions')
+        class _CommunityTabQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            tab = serializers.ChoiceField(
+                choices=['discussions', 'trending', 'questions', 'notes', 'recent', 'all'],
+                required=False,
+                default='discussions',
+            )
+
+        params = validate_strict_query(self.request, _CommunityTabQuerySerializer)
+        tab = params.get('tab', 'discussions')
         if tab == 'trending':
             return qs.order_by(-(F('likes_count') + F('replies_count')), '-created_at')
         return qs.order_by('-created_at')
@@ -63,13 +75,17 @@ class CommunityPostListCreateView(generics.ListCreateAPIView):
         blocked = require_feature_response(request.user, 'community_access')
         if blocked:
             return blocked
-        content = (request.data.get('content') or '').strip()
-        if not content:
-            return Response(
-                {'success': False, 'error': {'message': 'Post content is required.'}},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        group_id = request.data.get('group')
+        from rest_framework import serializers as drf_serializers
+        from apps.core.validators import StrictFieldsMixin
+
+        class _PostCreateSerializer(StrictFieldsMixin, drf_serializers.Serializer):
+            content = drf_serializers.CharField(required=True, min_length=1, max_length=3000)
+            group = drf_serializers.UUIDField(required=False, allow_null=True)
+
+        in_ser = _PostCreateSerializer(data=request.data)
+        in_ser.is_valid(raise_exception=True)
+        content = in_ser.validated_data['content'].strip()
+        group_id = in_ser.validated_data.get('group')
         group = None
         if group_id:
             group = StudyGroup.objects.filter(id=group_id).first()
@@ -111,6 +127,7 @@ class CommunityPostLikeToggleView(APIView):
 class CommunityPostReplyCreateView(APIView):
     """POST /api/v1/community/posts/<uuid:post_id>/reply/"""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, CommunityReplyThrottle]
 
     def post(self, request, post_id):
         blocked = require_feature_response(request.user, 'community_access')
@@ -119,9 +136,15 @@ class CommunityPostReplyCreateView(APIView):
         post = CommunityPost.objects.filter(id=post_id).first()
         if not post:
             return Response({'success': False, 'error': {'message': 'Post not found.'}}, status=status.HTTP_404_NOT_FOUND)
-        content = (request.data.get('content') or '').strip()
-        if not content:
-            return Response({'success': False, 'error': {'message': 'Reply content is required.'}}, status=status.HTTP_400_BAD_REQUEST)
+        from rest_framework import serializers as drf_serializers
+        from apps.core.validators import StrictFieldsMixin
+
+        class _ReplyCreateSerializer(StrictFieldsMixin, drf_serializers.Serializer):
+            content = drf_serializers.CharField(required=True, min_length=1, max_length=2000)
+
+        in_ser = _ReplyCreateSerializer(data=request.data)
+        in_ser.is_valid(raise_exception=True)
+        content = in_ser.validated_data['content'].strip()
         reply = CommunityReply.objects.create(post=post, author=request.user, content=content)
         return Response({'success': True, 'data': CommunityReplySerializer(reply).data}, status=status.HTTP_201_CREATED)
 
@@ -159,10 +182,17 @@ class StudyGroupListCreateView(generics.ListCreateAPIView):
         blocked = require_feature_response(request.user, 'community_access')
         if blocked:
             return blocked
-        name = (request.data.get('name') or '').strip()
-        topic = (request.data.get('topic') or '').strip()
-        if not name:
-            return Response({'success': False, 'error': {'message': 'Group name is required.'}}, status=status.HTTP_400_BAD_REQUEST)
+        from rest_framework import serializers as drf_serializers
+        from apps.core.validators import StrictFieldsMixin
+
+        class _StudyGroupCreateSerializer(StrictFieldsMixin, drf_serializers.Serializer):
+            name = drf_serializers.CharField(required=True, min_length=2, max_length=100)
+            topic = drf_serializers.CharField(required=False, allow_blank=True, max_length=120, default='')
+
+        in_ser = _StudyGroupCreateSerializer(data=request.data)
+        in_ser.is_valid(raise_exception=True)
+        name = in_ser.validated_data['name'].strip()
+        topic = in_ser.validated_data.get('topic', '').strip()
         group, created = StudyGroup.objects.get_or_create(
             name=name,
             defaults={'topic': topic, 'created_by': request.user},

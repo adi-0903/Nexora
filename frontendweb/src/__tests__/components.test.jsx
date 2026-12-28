@@ -270,8 +270,7 @@ describe('Component verification suite', () => {
         });
     });
 
-    it('Header supports quick-jump search and scopes unread announcements per user', async () => {
-        const onNavigate = vi.fn();
+    it('Header omits top search bar and profile widget while scoping unread announcements per user', async () => {
         apiMocks.get.mockResolvedValue({
             data: [
                 { id: 'a1', title: 'Notice 1', content: 'Body', created_at: '2026-01-01T00:00:00Z' },
@@ -286,18 +285,15 @@ describe('Component verification suite', () => {
                 currentPage="dashboard"
                 userRole="student"
                 userData={{ id: 'u1', name: 'Student One', role: 'student' }}
-                onNavigate={onNavigate}
+                onNavigate={vi.fn()}
                 onOpenProfile={vi.fn()}
                 onOpenNotifications={vi.fn()}
                 onGetStarted={vi.fn()}
             />
         );
 
-        const searchInput = screen.getByPlaceholderText(/Search courses/i);
-        fireEvent.change(searchInput, { target: { value: 'Prem' } });
-        fireEvent.click(await screen.findByText('Go Premium'));
-        expect(onNavigate).toHaveBeenCalledWith('premium');
-
+        expect(screen.queryByPlaceholderText(/Search courses/i)).not.toBeInTheDocument();
+        expect(screen.queryByText('Student One')).not.toBeInTheDocument();
         expect(await screen.findByText('1')).toBeInTheDocument();
     });
 
@@ -557,7 +553,7 @@ describe('Component verification suite', () => {
         const { unmount } = render(
             <DoubtsPage userRole="student" userData={starterUser} onUpgrade={onUpgrade} />
         );
-        expect(await screen.findByText('24/7 AI Tutor Requires MentiQ Pro or Ultimate')).toBeInTheDocument();
+        expect(await screen.findByText('24/7 AI Tutor Requires NEXORA Pro or Ultimate')).toBeInTheDocument();
         expect(screen.getByText(/MentiQ Starter/)).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: /Upgrade to Pro/i }));
         expect(onUpgrade).toHaveBeenCalledTimes(1);
@@ -601,7 +597,7 @@ describe('Component verification suite', () => {
                 onUpgrade={onUpgrade}
             />
         );
-        expect(screen.getByText(/Priority 24\/7 Support active on your MentiQ Ultimate plan/)).toBeInTheDocument();
+        expect(screen.getByText(/Priority 24\/7 Support active on your NEXORA Ultimate plan/)).toBeInTheDocument();
         fireEvent.change(screen.getByRole('combobox'), { target: { name: 'subject', value: 'Technical Support' } });
         fireEvent.change(screen.getByPlaceholderText('Write your message here...'), {
             target: { name: 'message', value: 'Need immediate priority help' },

@@ -5,8 +5,10 @@ All endpoints here are restricted to users with role='teacher'.
 import logging
 from django.contrib.auth import get_user_model
 from django.db.models import Avg, Count, Max, Q
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.throttling import UserRateThrottle
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -155,13 +157,19 @@ class TeacherCoursesView(generics.ListAPIView):
             )
         )
 
+        class _TeacherCoursesQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            published = serializers.ChoiceField(choices=['true', 'false', 'True', 'False', '1', '0'], required=False)
+            search = serializers.CharField(required=False, allow_blank=True, max_length=120)
+
+        params = validate_strict_query(self.request, _TeacherCoursesQuerySerializer)
+
         # Filter by publish status
-        published = self.request.query_params.get('published')
+        published = params.get('published')
         if published is not None:
-            queryset = queryset.filter(is_published=published.lower() == 'true')
+            queryset = queryset.filter(is_published=published.lower() in ('true', '1'))
 
         # Search
-        search = self.request.query_params.get('search', '')
+        search = params.get('search', '')
         if search:
             queryset = queryset.filter(
                 Q(title__icontains=search) | Q(description__icontains=search)
@@ -345,13 +353,32 @@ class TeacherStudentDetailView(APIView):
 
         teacher_courses = Course.objects.filter(teacher=teacher, is_deleted=False)
         
-        course_id = request.query_params.get('course_id')
-        if course_id and course_id != 'null':
+        class _CourseIdOrNullQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+            course_id = serializers.CharField(required=False, allow_blank=True, max_length=64)
+
+            def validate_course_id(self, value):
+                import uuid
+                if not value or value == 'null':
+                    return None
+                try:
+                    return uuid.UUID(value)
+                except ValueError:
+                    raise serializers.ValidationError('Must be a valid UUID.')
+
+        params = validate_strict_query(request, _CourseIdOrNullQuerySerializer)
+        course_id = params.get('course_id')
+        if course_id:
             teacher_courses = teacher_courses.filter(id=course_id)
 
         enrollments = Enrollment.objects.filter(
             student=student, course__in=teacher_courses, is_active=True
         ).select_related('course')
+
+        if not enrollments.exists():
+            return Response(
+                {'success': False, 'error': {'code': 'NOT_FOUND', 'message': 'Student not found in your courses.'}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
         data = {
             'student': {
@@ -490,92 +517,5 @@ class TeacherSessionBookingUpdateView(generics.UpdateAPIView):
 # PARENT INTERACTION
 # ═══════════════════════════════════════════════════════════════
 
-class TeacherParentListView(APIView):
-    """
-    GET /api/v1/teachers/parents/
-    Lists parents of students enrolled in the teacher's courses.
-    """
-    permission_classes = [IsAuthenticated, IsTeacher]
 
-    def get(self, request):
-        teacher = request.user
-        from apps.parents.models import ParentAccount
-        
-        # Get all students enrolled in teacher's courses
-        enrolled_student_ids = Enrollment.objects.filter(
-            course__teacher=teacher, is_active=True
-        ).values_list('student_id', flat=True).distinct()
-        
-        # Find parents of these students
-        parents = ParentAccount.objects.filter(
-            children__id__in=enrolled_student_ids
-        ).select_related('user').prefetch_related('children').distinct()
-        
-        data = []
-        for parent in parents:
-            base_user = parent.user
-            # Only include children of this parent who are enrolled in teacher's courses
-            relevant_children = parent.children.filter(id__in=enrolled_student_ids)
-            
-            data.append({
-                'id': str(base_user.id),
-                'name': base_user.name,
-                'email': base_user.email,
-                'phone_number': base_user.phone_number,
-                'parent_id': base_user.parent_id,
-                'children': [{
-                    'id': str(c.id),
-                    'name': c.name,
-                    'student_id': c.student_id
-                } for c in relevant_children]
-            })
-            
-        return Response({'success': True, 'data': data})
-
-
-class TeacherParentContactView(APIView):
-    """
-    POST /api/v1/teachers/parents/contact/
-    Sends a personal notification to a parent from a teacher.
-    Body: { parent_id, message, title? }
-    """
-    permission_classes = [IsAuthenticated, IsTeacher]
-
-    def post(self, request):
-        parent_user_id = request.data.get('parent_id')
-        message = request.data.get('message')
-        title = request.data.get('title', f"Message from Teacher {request.user.name}")
-
-        if not parent_user_id or not message:
-            return Response(
-                {'success': False, 'error': {'message': 'parent_id and message are required.'}},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-            parent_user = User.objects.get(id=parent_user_id, role='parent')
-        except User.DoesNotExist:
-            return Response(
-                {'success': False, 'error': {'message': 'Parent not found.'}},
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        # Create notification
-        try:
-            from apps.notifications.utils import create_notification
-            from apps.notifications.models import Notification
-            
-            create_notification(
-                user=parent_user,
-                title=title,
-                body=message,
-                notification_type=Notification.TypeChoices.ANNOUNCEMENT,
-                data={'from_teacher': str(request.user.id), 'from_name': request.user.name}
-            )
-            return Response({'success': True, 'message': 'Notification sent to parent.'})
-        except Exception as e:
-            return Response(
-                {'success': False, 'error': {'message': f'Failed to send notification: {str(e)}'}},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
 

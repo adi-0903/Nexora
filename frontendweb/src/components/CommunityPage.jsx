@@ -224,7 +224,7 @@ export function CommunityPage({ userData, onUpgrade }) {
 
                 <UpgradeLockCard
                     title="Community & Study Groups Require a Paid Plan"
-                    description={`Your current plan (${planName}) includes course access only. Upgrade to MentiQ Starter, Pro, or Ultimate to join discussions and study groups.`}
+                    description={`Your current plan (${planName}) includes course access only. Upgrade to NEXORA Starter, Pro, or Ultimate to join discussions and study groups.`}
                     requiredPlan="Starter, Pro, or Ultimate"
                     onUpgrade={onUpgrade}
                 />
@@ -311,17 +311,17 @@ export function CommunityPage({ userData, onUpgrade }) {
                     </div>
 
                     {isLoading ? (
-                        <div className="com-post-card" style={{ textAlign: 'center', padding: '36px 20px', color: '#94a3b8' }}>
+                        <div className="com-post-card" style={{ textAlign: 'center', padding: '36px 20px', color: '#9db3b5' }}>
                             Loading community feed...
                         </div>
                     ) : activeTab === 'study_groups' ? (
                         groups.length === 0 ? (
                             <div className="com-post-card" style={{ textAlign: 'center', padding: '36px 20px' }}>
-                                <Users size={28} style={{ color: '#818cf8', marginBottom: '10px' }} />
+                                <Users size={28} style={{ color: '#7ef3de', marginBottom: '10px' }} />
                                 <h3 style={{ margin: '0 0 6px', color: '#f8fafc', fontSize: '1.05rem' }}>
                                     No study groups yet
                                 </h3>
-                                <p style={{ margin: '0 0 16px', color: '#94a3b8', fontSize: '0.9rem' }}>
+                                <p style={{ margin: '0 0 16px', color: '#9db3b5', fontSize: '0.9rem' }}>
                                     Create the first study group to collaborate with peers.
                                 </p>
                                 <button
@@ -364,11 +364,11 @@ export function CommunityPage({ userData, onUpgrade }) {
                         )
                     ) : posts.length === 0 ? (
                         <div className="com-post-card" style={{ textAlign: 'center', padding: '36px 20px' }}>
-                            <MessageSquare size={28} style={{ color: '#818cf8', marginBottom: '10px' }} />
+                            <MessageSquare size={28} style={{ color: '#7ef3de', marginBottom: '10px' }} />
                             <h3 style={{ margin: '0 0 6px', color: '#f8fafc', fontSize: '1.05rem' }}>
                                 No discussions yet
                             </h3>
-                            <p style={{ margin: '0 0 16px', color: '#94a3b8', fontSize: '0.9rem' }}>
+                            <p style={{ margin: '0 0 16px', color: '#9db3b5', fontSize: '0.9rem' }}>
                                 Start the conversation by asking a question or sharing study tips.
                             </p>
                             <button type="button" className="com-new-post-btn" onClick={() => setIsNewPostOpen(true)}>
@@ -469,13 +469,13 @@ export function CommunityPage({ userData, onUpgrade }) {
                         <svg width="160" height="118" viewBox="0 0 160 118" fill="none">
                             <defs>
                                 <linearGradient id="grpCenter" x1="80" y1="22" x2="80" y2="108" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stopColor="#a5b4fc" />
-                                    <stop offset="55%" stopColor="#6366f1" />
-                                    <stop offset="100%" stopColor="#312e81" />
+                                    <stop offset="0%" stopColor="#7ef3de" />
+                                    <stop offset="55%" stopColor="#10e8c6" />
+                                    <stop offset="100%" stopColor="#072227" />
                                 </linearGradient>
                                 <linearGradient id="grpSide" x1="0" y1="36" x2="0" y2="104" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stopColor="#818cf8" stopOpacity="0.82" />
-                                    <stop offset="100%" stopColor="#1e1b4b" stopOpacity="0.78" />
+                                    <stop offset="0%" stopColor="#7ef3de" stopOpacity="0.82" />
+                                    <stop offset="100%" stopColor="#041519" stopOpacity="0.82" />
                                 </linearGradient>
                             </defs>
                             <circle cx="38" cy="49" r="11" fill="url(#grpSide)" />

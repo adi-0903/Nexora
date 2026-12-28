@@ -42,22 +42,37 @@ export function extractPaginationMeta(res, fallbackLength = 0) {
 }
 
 /**
- * Extract a human-readable error message from an Axios error.
+ * Extract a safe, human-readable error message from an Axios error.
+ * Never exposes raw HTML, stack traces, or internal Axios status strings.
  */
 export function extractApiError(err, fallback = 'Something went wrong. Please try again.') {
+    const status = err?.response?.status;
     const data = err?.response?.data;
-    if (!data) return err?.message || fallback;
-    if (typeof data === 'string') return data;
+    if (!data) {
+        if (err?.code === 'ECONNABORTED') return 'The request timed out. Please try again.';
+        return fallback;
+    }
+    if (status >= 500) {
+        const refId = data?.error?.reference_id;
+        return refId
+            ? `Something went wrong on our side. Please try again later. (Reference: ${refId})`
+            : 'Something went wrong on our side. Please try again later.';
+    }
+    if (typeof data === 'string') {
+        const trimmed = data.trim();
+        if (!trimmed || trimmed.startsWith('<') || trimmed.length > 300) return fallback;
+        return trimmed;
+    }
     if (data.error) {
         if (typeof data.error === 'string') return data.error;
         const details = data.error.details;
         if (details && typeof details === 'object' && Object.keys(details).length > 0) {
-            return Object.values(details).flat().join(' ');
+            return Object.values(details).flat().filter((v) => typeof v === 'string').join(' ') || data.error.message || fallback;
         }
         if (data.error.message) return data.error.message;
     }
-    if (data.detail) return data.detail;
-    if (data.message) return data.message;
+    if (data.detail && typeof data.detail === 'string') return data.detail;
+    if (data.message && typeof data.message === 'string') return data.message;
     if (Array.isArray(data.non_field_errors) && data.non_field_errors.length > 0) {
         return data.non_field_errors[0];
     }

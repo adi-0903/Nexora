@@ -3,6 +3,7 @@ Lesson model - Individual learning units within a course.
 """
 from django.db import models
 from apps.core.models import SoftDeleteModel
+from apps.core.validators import RandomUploadPath
 
 
 class Lesson(SoftDeleteModel):
@@ -27,8 +28,8 @@ class Lesson(SoftDeleteModel):
 
     # Media
     video_url = models.URLField(blank=True, default='')
-    video_file = models.FileField(upload_to='lesson_videos/%Y/%m/', blank=True, null=True)
-    attachment = models.FileField(upload_to='lesson_files/%Y/%m/', blank=True, null=True)
+    video_file = models.FileField(upload_to=RandomUploadPath('lesson_videos'), blank=True, null=True)
+    attachment = models.FileField(upload_to=RandomUploadPath('lesson_files'), blank=True, null=True)
     file_type = models.CharField(
         max_length=20,
         choices=FileTypeChoices.choices,

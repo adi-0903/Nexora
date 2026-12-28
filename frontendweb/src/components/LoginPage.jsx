@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+    Sparkles,
     Play,
     BarChart3,
     Trophy,
@@ -14,6 +15,7 @@ import {
     Star,
 } from 'lucide-react';
 import './LoginPage.css';
+import { NexoraWordmark } from './NexoraWordmark';
 import api from '../api.js';
 import { extractApiError } from '../utils/helpers';
 
@@ -21,17 +23,17 @@ const HIGHLIGHTS = [
     {
         icon: <Play size={16} />,
         title: 'Expert-Led Courses',
-        accent: 'blue',
+        accent: 'teal',
     },
     {
         icon: <BarChart3 size={16} />,
         title: 'Track Your Progress',
-        accent: 'indigo',
+        accent: 'amber',
     },
     {
         icon: <Trophy size={16} />,
         title: 'Achieve Your Goals',
-        accent: 'amber',
+        accent: 'coral',
     },
 ];
 
@@ -188,66 +190,67 @@ export function LoginPage({ onBack }) {
     };
 
     return (
-        <div className="immersive-auth">
-            {/* Ambient layered gradient waves */}
-            <div className="immersive-wave wave-top" />
-            <div className="immersive-wave wave-bottom" />
-            <div className="immersive-orb orb-violet" />
-            <div className="immersive-orb orb-blue" />
+        <div className="abyssal-auth">
+            {/* Atmospheric Background Layers */}
+            <div className="abyssal-bg-media" aria-hidden="true" />
+            <div className="abyssal-dot-grid" aria-hidden="true" />
+            <div className="abyssal-orb orb-teal" aria-hidden="true" />
+            <div className="abyssal-orb orb-amber" aria-hidden="true" />
+            <div className="abyssal-orb orb-coral" aria-hidden="true" />
 
-            {/* Top Navigation Header */}
-            <header className="immersive-topbar">
-                <div className="immersive-brand">
-                    <div className="immersive-logo-mark" aria-hidden="true">
-                        <span>M</span>
-                    </div>
-                    <div className="immersive-brand-copy">
-                        <span className="immersive-brand-title">MentiQ</span>
-                        <span className="immersive-brand-sub">Learn • Practice • Grow</span>
-                    </div>
+            {/* Top Navigation Bar */}
+            <header className="abyssal-topbar">
+                <div className="abyssal-brand">
+                    <img src="/nexora-emblem.png" alt="NEXORA" className="abyssal-logo-img" />
+                    <NexoraWordmark />
                 </div>
 
-                <div className="immersive-tagline">
-                    <span>Smarter Learning. Brighter Future.</span>
-                    <span className="immersive-tagline-bar" />
+                <div className="abyssal-status-pill" role="status">
+                    <span className="abyssal-status-dot" aria-hidden="true" />
+                    <span>AI-Powered Learning &bull; 2026</span>
                 </div>
             </header>
 
-            {/* Full-screen Split Content */}
-            <div className="immersive-stage">
-                {/* Left Hero Copy + Minimal Visual */}
-                <section className="immersive-hero">
-                    <h1 className="immersive-headline">
-                        Learning
+            {/* Split Content Stage */}
+            <main className="abyssal-stage">
+                {/* Left Editorial Hero */}
+                <section className="abyssal-hero">
+                    <div className="abyssal-eyebrow">
+                        <Sparkles size={14} aria-hidden="true" />
+                        <span>Next-Gen AI Learning</span>
+                    </div>
+
+                    <h1 className="abyssal-headline">
+                        Master Skills
                         <br />
-                        without{' '}
-                        <span className="immersive-headline-accent">
+                        Beyond{' '}
+                        <span className="abyssal-headline-accent">
                             Limits.
-                            <svg className="headline-swoosh" viewBox="0 0 180 16" fill="none" aria-hidden="true">
-                                <path
-                                    d="M4 12C55 3 125 2 176 9"
-                                    stroke="url(#swooshGrad)"
-                                    strokeWidth="4"
-                                    strokeLinecap="round"
-                                />
+                            <svg className="abyssal-swoosh" viewBox="0 0 180 14" fill="none" aria-hidden="true">
                                 <defs>
-                                    <linearGradient id="swooshGrad" x1="0" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
-                                        <stop stopColor="#60a5fa" />
-                                        <stop offset="1" stopColor="#c084fc" />
+                                    <linearGradient id="abyssalSwooshGrad" x1="0" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stopColor="#10E8C6" />
+                                        <stop offset="100%" stopColor="#F6B73C" />
                                     </linearGradient>
                                 </defs>
+                                <path
+                                    d="M2 10.5C52 3 126 2 178 8"
+                                    stroke="url(#abyssalSwooshGrad)"
+                                    strokeWidth="3.5"
+                                    strokeLinecap="round"
+                                />
                             </svg>
                         </span>
                     </h1>
 
-                    <p className="immersive-lead">
-                        Personalized courses, interactive lessons and a smarter way to learn.
+                    <p className="abyssal-lead">
+                        Adaptive AI tutoring, live interactive classrooms, and real-time mastery tracking built for ambitious learners.
                     </p>
 
-                    <ul className="immersive-features">
+                    <ul className="abyssal-features">
                         {HIGHLIGHTS.map((item) => (
-                            <li className="immersive-feature-item" key={item.title}>
-                                <span className={`immersive-feature-icon ${item.accent}`}>
+                            <li className="abyssal-feature-chip" key={item.title}>
+                                <span className={`abyssal-feature-icon ${item.accent}`} aria-hidden="true">
                                     {item.icon}
                                 </span>
                                 <span>{item.title}</span>
@@ -255,83 +258,115 @@ export function LoginPage({ onBack }) {
                         ))}
                     </ul>
 
-                    <div className="immersive-trust-pill">
-                        <div className="trust-avatars" aria-hidden="true">
-                            <span>A</span>
-                            <span>R</span>
-                            <span>K</span>
-                            <span>S</span>
+                    <div className="abyssal-trust-pill">
+                        <div className="abyssal-avatars" aria-hidden="true">
+                            <span className="av-teal">A</span>
+                            <span className="av-amber">R</span>
+                            <span className="av-coral">K</span>
+                            <span className="av-ivory">S</span>
                         </div>
-                        <div className="trust-copy">
+                        <div className="abyssal-trust-copy">
                             <strong>Built for Learners Everywhere</strong>
-                            <span className="trust-stars">
-                                Worldwide <Star size={12} fill="#fbbf24" color="#fbbf24" />
-                                <Star size={12} fill="#fbbf24" color="#fbbf24" />
-                                <Star size={12} fill="#fbbf24" color="#fbbf24" />
-                                <Star size={12} fill="#fbbf24" color="#fbbf24" />
-                                <Star size={12} fill="#fbbf24" color="#fbbf24" />
+                            <span className="abyssal-trust-stars" aria-label="5 out of 5 stars">
+                                <Star size={12} fill="#F6B73C" color="#F6B73C" />
+                                <Star size={12} fill="#F6B73C" color="#F6B73C" />
+                                <Star size={12} fill="#F6B73C" color="#F6B73C" />
+                                <Star size={12} fill="#F6B73C" color="#F6B73C" />
+                                <Star size={12} fill="#F6B73C" color="#F6B73C" />
+                                <span>Worldwide</span>
                             </span>
                         </div>
                     </div>
                 </section>
 
-                {/* Right Crisp White Auth Card */}
-                <section className="immersive-card-wrap">
-                    <div className="immersive-card">
+                {/* Right Frosted Obsidian Glass Card */}
+                <section className="abyssal-card-wrap">
+                    <article className="abyssal-glass-card">
+                        {!forgotStep && (
+                            <div className="abyssal-mode-switch" role="tablist" aria-label="Authentication mode">
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={authMode === 'login'}
+                                    className={`abyssal-mode-tab ${authMode === 'login' ? 'active' : ''}`}
+                                    onClick={() => switchMode('login')}
+                                >
+                                    Sign In
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={authMode === 'register'}
+                                    className={`abyssal-mode-tab ${authMode === 'register' ? 'active' : ''}`}
+                                    onClick={() => switchMode('register')}
+                                >
+                                    Create Account
+                                </button>
+                            </div>
+                        )}
+
                         {!forgotStep && authMode === 'login' ? (
-                            <div className="card-inner" key="login">
-                                <div className="card-header">
-                                    <h2>Welcome Back! <span aria-hidden="true">👋</span></h2>
+                            <div className="abyssal-card-inner" key="login">
+                                <div className="abyssal-card-header">
+                                    <h2>Welcome Back</h2>
                                     <p>Continue your learning journey</p>
                                 </div>
 
-                                <form className="card-form" onSubmit={handleSubmit}>
-                                    {errorMsg && <div className="card-alert card-alert-error">{errorMsg}</div>}
-                                    {msg && <div className="card-alert card-alert-success">{msg}</div>}
+                                <form className="abyssal-form" onSubmit={handleSubmit}>
+                                    {errorMsg && <div className="abyssal-alert abyssal-alert-error">{errorMsg}</div>}
+                                    {msg && <div className="abyssal-alert abyssal-alert-success">{msg}</div>}
 
-                                    <div className="card-input-group">
-                                        <Mail size={18} className="card-input-icon" />
-                                        <input
-                                            type="text"
-                                            placeholder="Email address or ID"
-                                            required
-                                            value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                        />
-                                    </div>
+                                    <label className="abyssal-field">
+                                        <span className="abyssal-label">Email Address or ID</span>
+                                        <div className="abyssal-input-wrap">
+                                            <Mail size={17} className="abyssal-input-icon" aria-hidden="true" />
+                                            <input
+                                                type="text"
+                                                placeholder="Email address or ID"
+                                                autoComplete="username"
+                                                required
+                                                value={email}
+                                                onChange={(e) => setEmail(e.target.value)}
+                                            />
+                                        </div>
+                                    </label>
 
-                                    <div className="card-input-group">
-                                        <Lock size={18} className="card-input-icon" />
-                                        <input
-                                            type={showPassword ? 'text' : 'password'}
-                                            placeholder="Password"
-                                            required
-                                            value={password}
-                                            onChange={(e) => setPassword(e.target.value)}
-                                        />
-                                        <button
-                                            type="button"
-                                            className="card-eye-btn"
-                                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                            onClick={() => setShowPassword(!showPassword)}
-                                        >
-                                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                        </button>
-                                    </div>
+                                    <label className="abyssal-field">
+                                        <span className="abyssal-label">Password</span>
+                                        <div className="abyssal-input-wrap">
+                                            <Lock size={17} className="abyssal-input-icon" aria-hidden="true" />
+                                            <input
+                                                type={showPassword ? 'text' : 'password'}
+                                                placeholder="Password"
+                                                autoComplete="current-password"
+                                                required
+                                                value={password}
+                                                onChange={(e) => setPassword(e.target.value)}
+                                            />
+                                            <button
+                                                type="button"
+                                                className="abyssal-eye-btn"
+                                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                                onClick={() => setShowPassword(!showPassword)}
+                                            >
+                                                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                                            </button>
+                                        </div>
+                                    </label>
 
-                                    <div className="card-row-between">
-                                        <label className="card-checkbox">
+                                    <div className="abyssal-row-between">
+                                        <label className="abyssal-checkbox">
                                             <input
                                                 type="checkbox"
                                                 checked={rememberMe}
                                                 onChange={(e) => setRememberMe(e.target.checked)}
                                             />
-                                            <span className="card-checkbox-box" />
+                                            <span className="abyssal-checkbox-box" />
                                             <span>Remember Me</span>
                                         </label>
                                         <a
                                             href="#forgot"
-                                            className="card-text-link"
+                                            className="abyssal-link"
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 setErrorMsg('');
@@ -343,20 +378,20 @@ export function LoginPage({ onBack }) {
                                         </a>
                                     </div>
 
-                                    <button type="submit" className="card-primary-btn" disabled={loading}>
+                                    <button type="submit" className="abyssal-cta-btn" disabled={loading}>
                                         <span>{loading ? 'Signing in...' : 'Sign In'}</span>
-                                        <ArrowRight size={18} />
+                                        <ArrowRight size={18} aria-hidden="true" />
                                     </button>
 
-                                    <div className="card-divider">
-                                        <span>New to MentiQ?</span>
+                                    <div className="abyssal-divider">
+                                        <span>New to NEXORA?</span>
                                     </div>
 
-                                    <div className="card-footer">
+                                    <div className="abyssal-footer">
                                         Don&apos;t have an account?{' '}
                                         <a
                                             href="#register"
-                                            className="card-text-link bold"
+                                            className="abyssal-link bold"
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 switchMode('register');
@@ -368,90 +403,106 @@ export function LoginPage({ onBack }) {
                                 </form>
                             </div>
                         ) : !forgotStep && authMode === 'register' ? (
-                            <div className="card-inner" key="register">
-                                <div className="card-header">
-                                    <div className="card-role-pill">
-                                        <GraduationCap size={14} />
+                            <div className="abyssal-card-inner" key="register">
+                                <div className="abyssal-card-header">
+                                    <div className="abyssal-role-pill">
+                                        <GraduationCap size={14} aria-hidden="true" />
                                         <span>Students only</span>
                                     </div>
-                                    <h2>Join MentiQ</h2>
+                                    <h2>Join NEXORA</h2>
                                     <p>Create your free student account to start learning</p>
                                 </div>
 
-                                <form className="card-form" onSubmit={handleRegister}>
-                                    {errorMsg && <div className="card-alert card-alert-error">{errorMsg}</div>}
-                                    {msg && <div className="card-alert card-alert-success">{msg}</div>}
+                                <form className="abyssal-form abyssal-form-compact" onSubmit={handleRegister}>
+                                    {errorMsg && <div className="abyssal-alert abyssal-alert-error">{errorMsg}</div>}
+                                    {msg && <div className="abyssal-alert abyssal-alert-success">{msg}</div>}
 
-                                    <div className="card-input-group">
-                                        <UserIcon size={18} className="card-input-icon" />
-                                        <input
-                                            type="text"
-                                            placeholder="Full Name"
-                                            required
-                                            value={fullName}
-                                            onChange={(e) => setFullName(e.target.value)}
-                                        />
-                                    </div>
+                                    <label className="abyssal-field">
+                                        <span className="abyssal-label">Full Name</span>
+                                        <div className="abyssal-input-wrap">
+                                            <UserIcon size={17} className="abyssal-input-icon" aria-hidden="true" />
+                                            <input
+                                                type="text"
+                                                placeholder="Full Name"
+                                                autoComplete="name"
+                                                required
+                                                value={fullName}
+                                                onChange={(e) => setFullName(e.target.value)}
+                                            />
+                                        </div>
+                                    </label>
 
-                                    <div className="card-input-group">
-                                        <Mail size={18} className="card-input-icon" />
-                                        <input
-                                            type="email"
-                                            placeholder="Student Email Address"
-                                            required
-                                            value={regEmail}
-                                            onChange={(e) => setRegEmail(e.target.value)}
-                                        />
-                                    </div>
+                                    <label className="abyssal-field">
+                                        <span className="abyssal-label">Student Email</span>
+                                        <div className="abyssal-input-wrap">
+                                            <Mail size={17} className="abyssal-input-icon" aria-hidden="true" />
+                                            <input
+                                                type="email"
+                                                placeholder="Student Email Address"
+                                                autoComplete="email"
+                                                required
+                                                value={regEmail}
+                                                onChange={(e) => setRegEmail(e.target.value)}
+                                            />
+                                        </div>
+                                    </label>
 
-                                    <div className="card-input-group">
-                                        <Lock size={18} className="card-input-icon" />
-                                        <input
-                                            type={showRegPassword ? 'text' : 'password'}
-                                            placeholder="Password"
-                                            required
-                                            value={regPassword}
-                                            onChange={(e) => setRegPassword(e.target.value)}
-                                        />
-                                        <button
-                                            type="button"
-                                            className="card-eye-btn"
-                                            aria-label={showRegPassword ? 'Hide password' : 'Show password'}
-                                            onClick={() => setShowRegPassword(!showRegPassword)}
-                                        >
-                                            {showRegPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                        </button>
-                                    </div>
+                                    <label className="abyssal-field">
+                                        <span className="abyssal-label">Password</span>
+                                        <div className="abyssal-input-wrap">
+                                            <Lock size={17} className="abyssal-input-icon" aria-hidden="true" />
+                                            <input
+                                                type={showRegPassword ? 'text' : 'password'}
+                                                placeholder="Password"
+                                                autoComplete="new-password"
+                                                required
+                                                value={regPassword}
+                                                onChange={(e) => setRegPassword(e.target.value)}
+                                            />
+                                            <button
+                                                type="button"
+                                                className="abyssal-eye-btn"
+                                                aria-label={showRegPassword ? 'Hide password' : 'Show password'}
+                                                onClick={() => setShowRegPassword(!showRegPassword)}
+                                            >
+                                                {showRegPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                                            </button>
+                                        </div>
+                                    </label>
 
-                                    <div className="card-input-group">
-                                        <CheckCircle2 size={18} className="card-input-icon" />
-                                        <input
-                                            type={showRegConfirm ? 'text' : 'password'}
-                                            placeholder="Confirm Password"
-                                            required
-                                            value={regConfirmPassword}
-                                            onChange={(e) => setRegConfirmPassword(e.target.value)}
-                                        />
-                                        <button
-                                            type="button"
-                                            className="card-eye-btn"
-                                            aria-label={showRegConfirm ? 'Hide password' : 'Show password'}
-                                            onClick={() => setShowRegConfirm(!showRegConfirm)}
-                                        >
-                                            {showRegConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-                                        </button>
-                                    </div>
+                                    <label className="abyssal-field">
+                                        <span className="abyssal-label">Confirm Password</span>
+                                        <div className="abyssal-input-wrap">
+                                            <CheckCircle2 size={17} className="abyssal-input-icon" aria-hidden="true" />
+                                            <input
+                                                type={showRegConfirm ? 'text' : 'password'}
+                                                placeholder="Confirm Password"
+                                                autoComplete="new-password"
+                                                required
+                                                value={regConfirmPassword}
+                                                onChange={(e) => setRegConfirmPassword(e.target.value)}
+                                            />
+                                            <button
+                                                type="button"
+                                                className="abyssal-eye-btn"
+                                                aria-label={showRegConfirm ? 'Hide password' : 'Show password'}
+                                                onClick={() => setShowRegConfirm(!showRegConfirm)}
+                                            >
+                                                {showRegConfirm ? <EyeOff size={17} /> : <Eye size={17} />}
+                                            </button>
+                                        </div>
+                                    </label>
 
-                                    <button type="submit" className="card-primary-btn" disabled={loading}>
+                                    <button type="submit" className="abyssal-cta-btn" disabled={loading}>
                                         <span>{loading ? 'Creating Account...' : 'Create Student Account'}</span>
-                                        <ArrowRight size={18} />
+                                        <ArrowRight size={18} aria-hidden="true" />
                                     </button>
 
-                                    <div className="card-footer">
+                                    <div className="abyssal-footer">
                                         Already have an account?{' '}
                                         <a
                                             href="#login"
-                                            className="card-text-link bold"
+                                            className="abyssal-link bold"
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 switchMode('login');
@@ -463,35 +514,38 @@ export function LoginPage({ onBack }) {
                                 </form>
                             </div>
                         ) : forgotStep === 'identifier' ? (
-                            <div className="card-inner" key="forgot-id">
-                                <div className="card-header">
+                            <div className="abyssal-card-inner" key="forgot-id">
+                                <div className="abyssal-card-header">
                                     <h2>Reset Password</h2>
                                     <p>Enter your email, phone, or ID to receive a 4-digit code</p>
                                 </div>
 
-                                <form className="card-form" onSubmit={handleForgotRequest}>
-                                    {errorMsg && <div className="card-alert card-alert-error">{errorMsg}</div>}
+                                <form className="abyssal-form" onSubmit={handleForgotRequest}>
+                                    {errorMsg && <div className="abyssal-alert abyssal-alert-error">{errorMsg}</div>}
 
-                                    <div className="card-input-group">
-                                        <Mail size={18} className="card-input-icon" />
-                                        <input
-                                            type="text"
-                                            placeholder="Email, Phone, or ID"
-                                            required
-                                            value={forgotId}
-                                            onChange={(e) => setForgotId(e.target.value)}
-                                        />
-                                    </div>
+                                    <label className="abyssal-field">
+                                        <span className="abyssal-label">Email, Phone, or ID</span>
+                                        <div className="abyssal-input-wrap">
+                                            <Mail size={17} className="abyssal-input-icon" aria-hidden="true" />
+                                            <input
+                                                type="text"
+                                                placeholder="Email, Phone, or ID"
+                                                required
+                                                value={forgotId}
+                                                onChange={(e) => setForgotId(e.target.value)}
+                                            />
+                                        </div>
+                                    </label>
 
-                                    <button type="submit" className="card-primary-btn" disabled={loading}>
+                                    <button type="submit" className="abyssal-cta-btn" disabled={loading}>
                                         <span>{loading ? 'Sending...' : 'Send Code'}</span>
-                                        <ArrowRight size={18} />
+                                        <ArrowRight size={18} aria-hidden="true" />
                                     </button>
 
-                                    <div className="card-footer">
+                                    <div className="abyssal-footer">
                                         <a
                                             href="#login"
-                                            className="card-text-link bold"
+                                            className="abyssal-link bold"
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 switchMode('login');
@@ -503,56 +557,62 @@ export function LoginPage({ onBack }) {
                                 </form>
                             </div>
                         ) : (
-                            <div className="card-inner" key="forgot-otp">
-                                <div className="card-header">
+                            <div className="abyssal-card-inner" key="forgot-otp">
+                                <div className="abyssal-card-header">
                                     <h2>Verify Code</h2>
                                     <p>Enter the 4-digit code sent to you and set a new password</p>
                                 </div>
 
-                                <form className="card-form" onSubmit={handleForgotVerify}>
-                                    {errorMsg && <div className="card-alert card-alert-error">{errorMsg}</div>}
-                                    {msg && <div className="card-alert card-alert-success">{msg}</div>}
+                                <form className="abyssal-form" onSubmit={handleForgotVerify}>
+                                    {errorMsg && <div className="abyssal-alert abyssal-alert-error">{errorMsg}</div>}
+                                    {msg && <div className="abyssal-alert abyssal-alert-success">{msg}</div>}
 
-                                    <div className="card-input-group">
-                                        <CheckCircle2 size={18} className="card-input-icon" />
-                                        <input
-                                            type="text"
-                                            placeholder="4-digit Code"
-                                            required
-                                            maxLength={4}
-                                            value={otpCode}
-                                            onChange={(e) => setOtpCode(e.target.value)}
-                                        />
-                                    </div>
+                                    <label className="abyssal-field">
+                                        <span className="abyssal-label">Verification Code</span>
+                                        <div className="abyssal-input-wrap">
+                                            <CheckCircle2 size={17} className="abyssal-input-icon" aria-hidden="true" />
+                                            <input
+                                                type="text"
+                                                placeholder="4-digit Code"
+                                                required
+                                                maxLength={4}
+                                                value={otpCode}
+                                                onChange={(e) => setOtpCode(e.target.value)}
+                                            />
+                                        </div>
+                                    </label>
 
-                                    <div className="card-input-group">
-                                        <Lock size={18} className="card-input-icon" />
-                                        <input
-                                            type={showNewPass ? 'text' : 'password'}
-                                            placeholder="New Password"
-                                            required
-                                            value={newPass}
-                                            onChange={(e) => setNewPass(e.target.value)}
-                                        />
-                                        <button
-                                            type="button"
-                                            className="card-eye-btn"
-                                            aria-label={showNewPass ? 'Hide password' : 'Show password'}
-                                            onClick={() => setShowNewPass(!showNewPass)}
-                                        >
-                                            {showNewPass ? <EyeOff size={18} /> : <Eye size={18} />}
-                                        </button>
-                                    </div>
+                                    <label className="abyssal-field">
+                                        <span className="abyssal-label">New Password</span>
+                                        <div className="abyssal-input-wrap">
+                                            <Lock size={17} className="abyssal-input-icon" aria-hidden="true" />
+                                            <input
+                                                type={showNewPass ? 'text' : 'password'}
+                                                placeholder="New Password"
+                                                required
+                                                value={newPass}
+                                                onChange={(e) => setNewPass(e.target.value)}
+                                            />
+                                            <button
+                                                type="button"
+                                                className="abyssal-eye-btn"
+                                                aria-label={showNewPass ? 'Hide password' : 'Show password'}
+                                                onClick={() => setShowNewPass(!showNewPass)}
+                                            >
+                                                {showNewPass ? <EyeOff size={17} /> : <Eye size={17} />}
+                                            </button>
+                                        </div>
+                                    </label>
 
-                                    <button type="submit" className="card-primary-btn" disabled={loading}>
+                                    <button type="submit" className="abyssal-cta-btn" disabled={loading}>
                                         <span>{loading ? 'Verifying...' : 'Reset Password'}</span>
-                                        <ArrowRight size={18} />
+                                        <ArrowRight size={18} aria-hidden="true" />
                                     </button>
 
-                                    <div className="card-footer">
+                                    <div className="abyssal-footer">
                                         <a
                                             href="#identifier"
-                                            className="card-text-link bold"
+                                            className="abyssal-link bold"
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 setErrorMsg('');
@@ -566,9 +626,9 @@ export function LoginPage({ onBack }) {
                                 </form>
                             </div>
                         )}
-                    </div>
+                    </article>
                 </section>
-            </div>
+            </main>
         </div>
     );
 }

@@ -13,8 +13,7 @@ export function TeacherDashboard({
     onMarkAttendance,
     onOpenCourses,
     onOpenClassroom,
-    onOpenDoubts,
-    onOpenParents
+    onOpenDoubts
 }) {
     return (
         <div className="teacher-dashboard-container" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
@@ -26,7 +25,6 @@ export function TeacherDashboard({
                     onOpenCourses={onOpenCourses}
                     onOpenClassroom={onOpenClassroom}
                     onOpenDoubts={onOpenDoubts}
-                    onOpenParents={onOpenParents}
                 />
                 <RecentDoubtsCard onOpenDoubts={onOpenDoubts} />
                 <AIAssistantCard userRole={userRole} />

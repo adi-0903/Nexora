@@ -12,7 +12,7 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
-from apps.core.views import HealthCheckView
+from apps.core.views import HealthCheckView, SignedMediaDownloadView
 
 urlpatterns = [
     # Admin
@@ -40,10 +40,10 @@ urlpatterns = [
     path('api/v1/emails/', include('apps.emails.urls')),
     path('api/v1/attendance/', include('apps.attendance.urls')),
     path('api/v1/offline/', include('apps.offline.urls')),
-    path('api/v1/parents/', include('apps.parents.urls')),
     path('api/v1/intelligence/', include('apps.intelligence.urls')),
     path('api/v1/community/', include('apps.community.urls')),
     path('api/v1/assignments/', include('apps.assignments.urls')),
+    path('api/v1/media/signed/<str:token>/', SignedMediaDownloadView.as_view(), name='signed-media-download'),
 
     # API Documentation
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
@@ -55,3 +55,9 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+# Custom safe error handlers (active when DEBUG=False)
+handler400 = 'apps.core.exceptions.custom_400_view'
+handler403 = 'apps.core.exceptions.custom_403_view'
+handler404 = 'apps.core.exceptions.custom_404_view'
+handler500 = 'apps.core.exceptions.custom_500_view'

@@ -2,6 +2,7 @@
 Quiz serializers.
 """
 from rest_framework import serializers
+from apps.core.validators import StrictFieldsMixin
 from .models import Quiz, QuizAttempt, QuizQuestion
 
 
@@ -30,9 +31,16 @@ class QuizQuestionWithAnswerSerializer(serializers.ModelSerializer):
         ]
 
 
-class QuizQuestionCreateSerializer(serializers.ModelSerializer):
+class QuizQuestionCreateSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     """Create/update a quiz question."""
     quiz = serializers.PrimaryKeyRelatedField(queryset=Quiz.objects.all(), required=False)
+    question_text = serializers.CharField(min_length=2, max_length=2000)
+    option_a = serializers.CharField(min_length=1, max_length=500)
+    option_b = serializers.CharField(min_length=1, max_length=500)
+    option_c = serializers.CharField(min_length=1, max_length=500)
+    option_d = serializers.CharField(min_length=1, max_length=500)
+    explanation = serializers.CharField(required=False, allow_blank=True, max_length=2000)
+    sequence_number = serializers.IntegerField(required=False, min_value=0, max_value=1000)
 
     class Meta:
         model = QuizQuestion
@@ -103,8 +111,16 @@ class QuizTeacherDetailSerializer(QuizDetailSerializer):
     questions = QuizQuestionWithAnswerSerializer(many=True, read_only=True)
 
 
-class QuizQuestionInlineSerializer(serializers.ModelSerializer):
+class QuizQuestionInlineSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     """Question serializer for nested creation inside a quiz (no quiz FK needed)."""
+    question_text = serializers.CharField(min_length=2, max_length=2000)
+    option_a = serializers.CharField(min_length=1, max_length=500)
+    option_b = serializers.CharField(min_length=1, max_length=500)
+    option_c = serializers.CharField(min_length=1, max_length=500)
+    option_d = serializers.CharField(min_length=1, max_length=500)
+    explanation = serializers.CharField(required=False, allow_blank=True, max_length=2000)
+    sequence_number = serializers.IntegerField(required=False, min_value=0, max_value=1000)
+
     class Meta:
         model = QuizQuestion
         fields = [
@@ -114,9 +130,19 @@ class QuizQuestionInlineSerializer(serializers.ModelSerializer):
         ]
 
 
-class QuizCreateSerializer(serializers.ModelSerializer):
+class QuizCreateSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     """Create a quiz."""
+    title = serializers.CharField(min_length=2, max_length=200)
+    description = serializers.CharField(required=False, allow_blank=True, max_length=2000)
+    duration = serializers.IntegerField(required=False, min_value=0, max_value=600)
+    passing_score = serializers.IntegerField(required=False, min_value=0, max_value=100)
+    max_attempts = serializers.IntegerField(required=False, min_value=0, max_value=100)
     questions = QuizQuestionInlineSerializer(many=True, required=False)
+
+    def validate_questions(self, value):
+        if len(value) > 200:
+            raise serializers.ValidationError('Maximum 200 questions allowed per quiz.')
+        return value
 
     class Meta:
         model = Quiz
@@ -141,13 +167,18 @@ class QuizCreateSerializer(serializers.ModelSerializer):
         return quiz
 
 
-class QuizSubmitSerializer(serializers.Serializer):
+class QuizSubmitSerializer(StrictFieldsMixin, serializers.Serializer):
     """Submit quiz answers for grading."""
     answers = serializers.DictField(
-        child=serializers.CharField(),
+        child=serializers.CharField(max_length=16),
         help_text='{"question_id": "selected_answer_letter"}',
     )
-    time_taken = serializers.IntegerField(required=False, default=0)
+    time_taken = serializers.IntegerField(required=False, min_value=0, max_value=86400, default=0)
+
+    def validate_answers(self, value):
+        if len(value) > 200:
+            raise serializers.ValidationError('Maximum 200 answers allowed per submission.')
+        return value
 
 
 class QuizAttemptSerializer(serializers.ModelSerializer):

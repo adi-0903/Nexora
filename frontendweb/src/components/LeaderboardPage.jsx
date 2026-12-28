@@ -121,7 +121,7 @@ const LeaderboardPage = ({ userData, onUpgrade }) => {
 
                 <UpgradeLockCard
                     title="Leaderboard Requires a Paid Plan"
-                    description={`Your current plan (${planName}) includes course access only. Upgrade to MentiQ Starter, Pro, or Ultimate to compete on the global leaderboard.`}
+                    description={`Your current plan (${planName}) includes course access only. Upgrade to NEXORA Starter, Pro, or Ultimate to compete on the global leaderboard.`}
                     requiredPlan="Starter, Pro, or Ultimate"
                     onUpgrade={onUpgrade}
                 />
@@ -287,9 +287,10 @@ const LeaderboardPage = ({ userData, onUpgrade }) => {
                     <div className="lb-spotlight-card">
                         <div className="lb-spotlight-visual">
                             <img
-                                src="/Gemini_Generated_Image_j3pc9wj3pc9wj3pc.png"
-                                alt="Champion Trophy"
+                                src="/nexora-emblem.png"
+                                alt="NEXORA Champion Emblem"
                                 className="lb-spotlight-img"
+                                style={{ objectFit: 'contain', padding: '1rem', mixBlendMode: 'screen' }}
                             />
                         </div>
 

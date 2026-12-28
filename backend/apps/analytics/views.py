@@ -4,12 +4,13 @@ Analytics views - Platform and course analytics (teacher/admin only).
 import logging
 
 from django.db.models import Avg, Sum
-from rest_framework import generics
+from rest_framework import generics, serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.core.permissions import IsAdminOrTeacher
+from apps.core.permissions import IsTeacher
+from apps.core.validators import StrictFieldsMixin, validate_strict_query
 from apps.courses.models import Course
 
 from .models import CourseAnalytics, DailyAnalytics, UserActivityLog
@@ -21,13 +22,15 @@ _MAX_DAYS = 365
 _DEFAULT_DAYS = 30
 
 
+class _DaysQuerySerializer(StrictFieldsMixin, serializers.Serializer):
+    days = serializers.IntegerField(min_value=1, max_value=_MAX_DAYS, required=False, default=_DEFAULT_DAYS)
+
+
 def _parse_days(params, default=_DEFAULT_DAYS):
-    """Return a safe positive int for 'days' query param (1 – MAX_DAYS)."""
-    try:
-        days = int(params.get('days', default))
-        return max(1, min(days, _MAX_DAYS))
-    except (TypeError, ValueError):
-        return default
+    """Strictly validate 'days' query param (1 – MAX_DAYS) and reject invalid/extra keys."""
+    ser = _DaysQuerySerializer(data=params.dict() if hasattr(params, 'dict') else dict(params))
+    ser.is_valid(raise_exception=True)
+    return ser.validated_data.get('days', default)
 
 
 class PlatformAnalyticsView(APIView):
@@ -36,7 +39,7 @@ class PlatformAnalyticsView(APIView):
     Returns the latest platform-wide analytics snapshot.
     Admin or teacher only.
     """
-    permission_classes = [IsAuthenticated, IsAdminOrTeacher]
+    permission_classes = [IsAuthenticated, IsTeacher]
 
     def get(self, request):
         latest = DailyAnalytics.objects.first()
@@ -55,7 +58,7 @@ class PlatformAnalyticsHistoryView(generics.ListAPIView):
     Admin or teacher only.
     """
     serializer_class = DailyAnalyticsSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrTeacher]
+    permission_classes = [IsAuthenticated, IsTeacher]
 
     def get_queryset(self):
         days = _parse_days(self.request.query_params)
@@ -68,7 +71,7 @@ class CourseAnalyticsView(APIView):
     Returns analytics for a specific course.
     Only the owning teacher or an admin may access this.
     """
-    permission_classes = [IsAuthenticated, IsAdminOrTeacher]
+    permission_classes = [IsAuthenticated, IsTeacher]
 
     def get(self, request, course_id):
         # ── SECURITY: teacher may only view their own course's analytics ──
@@ -124,7 +127,15 @@ class UserActivityLogView(APIView):
         })
 
     def post(self, request):
-        device_info = request.data.get('device_info', '')
+        from rest_framework import serializers as drf_serializers
+        from apps.core.validators import StrictFieldsMixin
+
+        class _ActivityCreateSerializer(StrictFieldsMixin, drf_serializers.Serializer):
+            device_info = drf_serializers.CharField(required=False, allow_blank=True, max_length=255, default='')
+
+        in_ser = _ActivityCreateSerializer(data=request.data)
+        in_ser.is_valid(raise_exception=True)
+        device_info = in_ser.validated_data.get('device_info', '')
         log = UserActivityLog.objects.create(
             user=request.user,
             device_info=device_info
@@ -135,11 +146,18 @@ class UserActivityLogView(APIView):
         })
 
     def patch(self, request):
-        log_id = request.data.get('log_id')
-        duration = request.data.get('duration_seconds')
+        from rest_framework import serializers as drf_serializers
+        from apps.core.validators import StrictFieldsMixin
 
-        if not log_id:
-            return Response({'success': False, 'message': 'log_id is required'}, status=400)
+        class _ActivityUpdateSerializer(StrictFieldsMixin, drf_serializers.Serializer):
+            log_id = drf_serializers.UUIDField(required=True)
+            duration_seconds = drf_serializers.IntegerField(required=False, min_value=0, max_value=86400)
+            is_ending = drf_serializers.BooleanField(required=False, default=False)
+
+        in_ser = _ActivityUpdateSerializer(data=request.data)
+        in_ser.is_valid(raise_exception=True)
+        log_id = in_ser.validated_data['log_id']
+        duration = in_ser.validated_data.get('duration_seconds')
 
         try:
             log = UserActivityLog.objects.get(id=log_id, user=request.user)
@@ -153,7 +171,7 @@ class UserActivityLogView(APIView):
                     )
 
             # If they pass is_ending, set end_time
-            if request.data.get('is_ending'):
+            if in_ser.validated_data.get('is_ending'):
                 from django.utils import timezone
                 log.end_time = timezone.now()
 

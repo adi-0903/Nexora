@@ -2,7 +2,7 @@ export const ONBOARDING_STEPS = [
     {
         id: 1,
         title: 'Step into the Future of Learning',
-        subtitle: 'Welcome to MentiQ. Experience a revolutionary way to learn and grow. Your personalized journey to excellence starts here.',
+        subtitle: 'Welcome to NEXORA. Experience a revolutionary way to learn and grow. Your personalized journey to excellence starts here.',
         features: [
             {
                 iconKey: 'users',
@@ -16,7 +16,7 @@ export const ONBOARDING_STEPS = [
             },
         ],
         themeColor: 'teal',
-        graphicMain: '/Logo.png',
+        graphicMain: '/nexora-logo.png',
         isPhoto: false,
         floatLabel: 'Welcome Aboard',
         floatColor: '#5eead4',

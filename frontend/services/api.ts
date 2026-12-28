@@ -700,33 +700,6 @@ export const offlineApi = {
     api.get('/v1/offline/storage/'),
 };
 
-// ─── Parent Dashboard ────────────────────────────────────────────
-export const parentApi = {
-  getProfile: () =>
-    api.get('/v1/parents/profile/'),
-
-  updateProfile: (data: Partial<{ receive_weekly_reports: boolean; receive_immediate_alerts: boolean }>) =>
-    api.patch('/v1/parents/profile/', data),
-
-  getChildren: () =>
-    api.get('/v1/parents/children/'),
-
-  getChildReports: (studentId: string | number) =>
-    api.get(`/v1/parents/children/${studentId}/reports/`),
-
-  requestLink: (studentId: string) =>
-    api.post('/v1/parents/link/', { student_id: studentId }),
-
-  getLinkRequests: () =>
-    api.get('/v1/parents/link/status/'),
-
-  // Student side of linking
-  getPendingParentRequests: () =>
-    api.get('/v1/parents/student/requests/'),
-
-  respondToParentRequest: (requestId: number, action: 'approve' | 'reject') =>
-    api.post(`/v1/parents/student/requests/${requestId}/approve/`, { action }),
-};
 // ─── Exported utilities ──────────────────────────────────────────
 export { setTokens, clearTokens, getTokens, API_BASE_URL };
 export default api;

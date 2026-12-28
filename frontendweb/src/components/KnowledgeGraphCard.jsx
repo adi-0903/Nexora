@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BrainCircuit, Clock3, GitBranch, HelpCircle, Layers, RefreshCw } from 'lucide-react';
 import './KnowledgeGraphCard.css';
-import api, { parentAPI } from '../api';
+import api from '../api';
 
 const LEVEL_ORDER = {
     beginner: 1,
@@ -266,9 +266,7 @@ export function KnowledgeGraphCard({ isLoading, studentId, userRole }) {
             }
 
             try {
-                const payload = userRole === 'parent' && studentId
-                    ? await parentAPI.getChildGraph(studentId)
-                    : (await api.get('students/knowledge-graph/')).data;
+                const payload = (await api.get('students/knowledge-graph/')).data;
                 if (!payload?.success || !payload?.data) {
                     throw new Error('Invalid response payload');
                 }
@@ -279,13 +277,6 @@ export function KnowledgeGraphCard({ isLoading, studentId, userRole }) {
                 setError('');
                 return;
             } catch (primaryError) {
-                // For parents, we don't have a simple fallback yet, just show error
-                if (userRole === 'parent') {
-                    if (!isMounted) return;
-                    setError('Unable to load child knowledge graph.');
-                    return;
-                }
-
                 const fallbackData = await buildLiveFallbackGraph();
 
                 if (!isMounted) return;
