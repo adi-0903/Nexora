@@ -22,6 +22,14 @@ services:
         value: "True"
       - key: REDIS_URL
         sync: false
+      - key: USE_CACHALOT
+        value: "True"
+      - key: USE_CLOUDINARY
+        sync: false
+      - key: USE_ELASTICSEARCH
+        value: "False"
+      - key: ELASTICSEARCH_URL
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: GROQ_API_KEY

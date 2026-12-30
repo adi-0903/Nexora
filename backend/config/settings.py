@@ -99,6 +99,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.middleware.gzip.GZipMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -339,6 +340,36 @@ else:
 SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db' if (REDIS_URL and USE_REMOTE_REDIS) else 'django.contrib.sessions.backends.cache'
 SESSION_CACHE_ALIAS = 'default'
 
+# django-cachalot (Automatic ORM query caching)
+# Enabled automatically when remote Redis is active, or explicitly via USE_CACHALOT=True.
+USE_CACHALOT = env.bool('USE_CACHALOT', bool(REDIS_URL and USE_REMOTE_REDIS))
+if USE_CACHALOT:
+    INSTALLED_APPS.append('cachalot')
+CACHALOT_ENABLED = USE_CACHALOT
+CACHALOT_CACHE = 'default'
+CACHALOT_TIMEOUT = env.int('CACHALOT_TIMEOUT', 300)
+CACHALOT_UNCACHABLE_TABLES = frozenset({
+    'django_session',
+    'django_celery_results_taskresult',
+    'django_celery_beat_periodictask',
+    'token_blacklist_outstandingtoken',
+    'token_blacklist_blacklistedtoken',
+    'analytics_useractivitylog',
+})
+
+# Elasticsearch (Optional full-text/fuzzy search with automatic PostgreSQL fallback)
+ELASTICSEARCH_URL = env.str('ELASTICSEARCH_URL', '')
+USE_ELASTICSEARCH = env.bool('USE_ELASTICSEARCH', bool(ELASTICSEARCH_URL))
+if USE_ELASTICSEARCH:
+    INSTALLED_APPS.append('django_elasticsearch_dsl')
+ELASTICSEARCH_DSL = {
+    'default': {
+        'hosts': ELASTICSEARCH_URL or 'http://localhost:9200',
+    },
+}
+ELASTICSEARCH_DSL_AUTOSYNC = USE_ELASTICSEARCH
+ELASTICSEARCH_DSL_AUTO_REFRESH = USE_ELASTICSEARCH
+
 # Celery Configuration
 CELERY_BROKER_URL = env.str('CELERY_BROKER_URL', 'redis://localhost:6379/1')
 CELERY_RESULT_BACKEND = env.str('CELERY_RESULT_BACKEND', 'redis://localhost:6379/2')
@@ -358,16 +389,7 @@ CELERY_RESULT_BACKEND_MAX_RETRIES = 1
 
 # Celery Beat Schedule
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
-
-# Periodic tasks
-from celery.schedules import crontab
-CELERY_BEAT_SCHEDULE = {
-    # Sync Gmail inbox every 10 minutes
-    'sync-gmail-inbox': {
-        'task': 'apps.emails.tasks.fetch_inbox_task',
-        'schedule': crontab(minute='*/10'),
-    },
-}
+# Periodic task schedule is defined in config/celery.py (app.conf.beat_schedule).
 
 # Jitsi Configuration (Live Streaming)
 JITSI_DOMAIN = env.str('JITSI_DOMAIN', 'meet.jit.si')

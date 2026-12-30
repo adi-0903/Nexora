@@ -9,6 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.cache_utils import build_cache_key, safe_cache_get, safe_cache_set
 from apps.core.permissions import IsTeacher
 from apps.core.validators import StrictFieldsMixin, validate_strict_query
 from apps.courses.models import Course
@@ -42,12 +43,19 @@ class PlatformAnalyticsView(APIView):
     permission_classes = [IsAuthenticated, IsTeacher]
 
     def get(self, request):
+        cache_key = build_cache_key('analytics', 'platform', 'latest')
+        cached = safe_cache_get(cache_key)
+        if cached is not None:
+            return Response({'success': True, 'data': cached})
+
         latest = DailyAnalytics.objects.first()
         if not latest:
             return Response({'success': True, 'data': None})
+        data = DailyAnalyticsSerializer(latest).data
+        safe_cache_set(cache_key, data, timeout=300)
         return Response({
             'success': True,
-            'data': DailyAnalyticsSerializer(latest).data,
+            'data': data,
         })
 
 
@@ -87,6 +95,11 @@ class CourseAnalyticsView(APIView):
                 )
 
         days = _parse_days(request.query_params)
+        cache_key = build_cache_key('analytics', 'course', course_id, days)
+        cached = safe_cache_get(cache_key)
+        if cached is not None:
+            return Response({'success': True, 'data': cached})
+
         analytics = CourseAnalytics.objects.filter(
             course_id=course_id
         ).order_by('-date')[:days]
@@ -101,12 +114,14 @@ class CourseAnalyticsView(APIView):
             total_revenue=Sum('revenue'),
         )
 
+        payload = {
+            'history': CourseAnalyticsSerializer(analytics, many=True).data,
+            'totals': totals,
+        }
+        safe_cache_set(cache_key, payload, timeout=300)
         return Response({
             'success': True,
-            'data': {
-                'history': CourseAnalyticsSerializer(analytics, many=True).data,
-                'totals': totals,
-            },
+            'data': payload,
         })
 
 

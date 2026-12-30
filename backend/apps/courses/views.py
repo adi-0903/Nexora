@@ -7,11 +7,18 @@ from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.core.cache_utils import (
+    build_cache_key,
+    bump_namespace_version,
+    safe_cache_get,
+    safe_cache_set,
+)
 from apps.core.pagination import StandardPagination
 from apps.core.permissions import IsTeacherOrReadOnly
 from apps.core.validators import StrictFieldsMixin, validate_strict_query
 
 from .models import Course, CourseReview
+from .search import search_course_ids
 from .serializers import (
     CourseCreateSerializer,
     CourseDetailSerializer,
@@ -51,6 +58,7 @@ class CourseReviewListCreateView(generics.ListCreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(course_id=course_id, student=request.user)
+        bump_namespace_version('courses')
         return Response({
             'success': True,
             'message': 'Review submitted successfully.',
@@ -98,13 +106,6 @@ class CourseListCreateView(generics.ListCreateAPIView):
 
         params = validate_strict_query(self.request, _CourseFilterQuerySerializer)
 
-        # Search
-        search = params.get('search', '')
-        if search:
-            queryset = queryset.filter(
-                Q(title__icontains=search) | Q(description__icontains=search)
-            )
-
         # Filter
         category = params.get('category')
         if category:
@@ -114,12 +115,52 @@ class CourseListCreateView(generics.ListCreateAPIView):
         if level:
             queryset = queryset.filter(level=level)
 
+        # Search (uses Elasticsearch when enabled; falls back cleanly to PostgreSQL)
+        search = params.get('search', '')
+        if search:
+            es_ids = search_course_ids(
+                search,
+                category=category,
+                level=level,
+                grade_level=user.grade_level if (user.role == 'student' and user.grade_level) else None,
+            )
+            if es_ids is not None:
+                queryset = queryset.filter(id__in=es_ids)
+            else:
+                queryset = queryset.filter(
+                    Q(title__icontains=search) | Q(description__icontains=search)
+                )
+
         return queryset.order_by('-created_at')
+
+    def list(self, request, *args, **kwargs):
+        user = request.user
+        if user.role == 'teacher':
+            scope = f'teacher:{user.id}'
+        elif user.role == 'student':
+            scope = f'student:{user.grade_level or "all"}'
+        else:
+            scope = f'role:{user.role}'
+
+        query_part = '&'.join(
+            f'{k}={",".join(sorted(v))}'
+            for k, v in sorted(request.query_params.lists())
+        )
+        cache_key = build_cache_key('courses', 'list', scope, query_part)
+        cached = safe_cache_get(cache_key)
+        if cached is not None:
+            return Response(cached)
+
+        response = super().list(request, *args, **kwargs)
+        if response.status_code == status.HTTP_200_OK:
+            safe_cache_set(cache_key, response.data, timeout=180)
+        return response
 
     def create(self, request, *args, **kwargs):
         serializer = CourseCreateSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         course = serializer.save()
+        bump_namespace_version('courses')
         return Response({
             'success': True,
             'message': 'Course created successfully.',
@@ -153,6 +194,12 @@ class CourseDetailView(generics.RetrieveUpdateDestroyAPIView):
         )
 
     def retrieve(self, request, *args, **kwargs):
+        course_id = self.kwargs.get(self.lookup_field)
+        cache_key = build_cache_key('courses', 'detail', course_id)
+        cached = safe_cache_get(cache_key)
+        if cached is not None:
+            return Response({'success': True, 'data': cached})
+
         instance = self.get_object()
         is_privileged = instance.teacher == request.user
         if not instance.is_published and not is_privileged:
@@ -161,6 +208,8 @@ class CourseDetailView(generics.RetrieveUpdateDestroyAPIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
         serializer = CourseDetailSerializer(instance)
+        if instance.is_published:
+            safe_cache_set(cache_key, serializer.data, timeout=300)
         return Response({'success': True, 'data': serializer.data})
 
     def update(self, request, *args, **kwargs):
@@ -174,6 +223,7 @@ class CourseDetailView(generics.RetrieveUpdateDestroyAPIView):
         serializer = CourseUpdateSerializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        bump_namespace_version('courses')
         return Response({
             'success': True,
             'message': 'Course updated successfully.',
@@ -188,6 +238,7 @@ class CourseDetailView(generics.RetrieveUpdateDestroyAPIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         instance.soft_delete()
+        bump_namespace_version('courses')
         return Response({
             'success': True,
             'message': 'Course deleted successfully.',

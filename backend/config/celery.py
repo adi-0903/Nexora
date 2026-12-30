@@ -33,7 +33,7 @@ app.conf.update(
 
 app.autodiscover_tasks()
 
-# Periodic Tasks Schedule
+# Periodic Tasks Schedule (single source of truth; merged from settings.py)
 app.conf.beat_schedule = {
     # Clean up expired tokens every day at midnight
     'cleanup-expired-tokens': {
@@ -54,6 +54,11 @@ app.conf.beat_schedule = {
     'weekly-progress-reminders': {
         'task': 'apps.notifications.tasks.send_weekly_progress_reminders',
         'schedule': crontab(hour=9, minute=0, day_of_week=1),
+    },
+    # Sync Gmail inbox every 10 minutes
+    'sync-gmail-inbox': {
+        'task': 'apps.emails.tasks.fetch_inbox_task',
+        'schedule': crontab(minute='*/10'),
     },
 }
 
